@@ -28,6 +28,8 @@ F-Droid ya da GitHub Termux'u gerekir. `apt` yerine `pacman` kullanan Termux kur
 | Paket | İş |
 |---|---|
 | `paylas DOSYA...` | Dosya ya da klasörü aynı Wi-Fi'daki cihazlara QR kodla açar. 30 dakika sonra ya da Ctrl+C ile kapanır. Şifresiz HTTP kullanır; güvenmediğin ağda gizli dosya paylaşma |
+| `pdolar MİKTAR` | Doları güncel kurla liraya çevirir ([kaynak](https://github.com/Padrosum/pdolar)) |
+| `psifre` | Şifreli parola yöneticisi ([kaynak](https://github.com/Padrosum/psifre)) |
 | `sayac [SANİYE]` | Odak sayacı |
 | `palet` | Terminalin 16 rengi |
 

@@ -14,7 +14,7 @@ if [ "${1-}" != ic ]; then
     [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
   fi
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler
   declare -A is
   for g; do
     i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -129,6 +129,18 @@ t "-Rs ruby'yi de kaldırır" 0 "" ae -Rs sayac palet paylas --noconfirm
 t "ruby gitti" 1 "" ae -Q ruby
 }
 
+betikler() {
+depo_kur || return
+t "pdolar ve psifre kurulur" 0 "" ae -S pdolar psifre --noconfirm
+t "pdolar yardım" 0 "Kullanım" pdolar --help
+t "pdolar yanlış miktar" 1 "Geçersiz miktar" pdolar abc
+t "psifre ilk kurulum ve kayıt" 0 "Kaydedildi ve şifrelendi" psifre <<<$'ana-parola-1\nana-parola-1\n2\nposta\ngizli-deger-42\n\n\nq'
+t "psifre kaydı açar" 0 "gizli-deger-42" psifre <<<$'ana-parola-1\n4\n1\nq'
+t "psifre yanlış parolayı reddeder" 0 "Hatalı ana parola" psifre <<<$'yanlis-parola\nana-parola-1\nq'
+t "psifre düz yazı saklamaz" 1 "" grep -r gizli-deger ~/.psifre
+t "psifre deposu yalnız sahibine açık" 0 "^700$" stat -c %a ~/.psifre
+}
+
 kendi() {
 depo_kur || return
 tarif alt 1.0; tarif ust 1.0 'depends=(alt) makedepends=(tree)'; gonder; ae -Sy >/dev/null 2>&1
@@ -171,5 +183,5 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
-case $2 in kendi|ruby) umask 077 ;; esac   # bazı telefonlardaki gibi
+case $2 in kendi|ruby|betikler) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]

@@ -1,0 +1,19 @@
+pkgname=pdolar
+pkgver=2026.08.28
+pkgrel=1
+pkgdesc='Doları güncel kurla liraya çevirir'
+arch=(any)
+url=https://github.com/Padrosum/pdolar
+license=('GPL-3.0')
+depends=(bash coreutils curl gawk grep)
+_commit=2e7beded6f0d919d263061efc6b1ed9bf4439819
+source=("pdolar::https://raw.githubusercontent.com/Padrosum/pdolar/$_commit/pdolar")
+sha256sums=(9c8a683936e883d3375910923e8ae57555149589ae86eceed3a4a54084527cef)
+
+prepare() {
+  sed -i "1s|^#!.*|#!$PREFIX/bin/bash|" pdolar
+}
+
+package() {
+  install -Dm755 pdolar "$pkgdir$PREFIX/bin/pdolar"
+}

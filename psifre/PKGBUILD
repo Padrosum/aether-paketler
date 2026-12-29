@@ -1,0 +1,19 @@
+pkgname=psifre
+pkgver=2026.09.05
+pkgrel=1
+pkgdesc='Şifreli parola yöneticisi'
+arch=(any)
+url=https://github.com/Padrosum/psifre
+license=('GPL-3.0')
+depends=(bash coreutils findutils gawk grep ncurses-utils openssl-tool)
+_commit=1c362a959334f5de26f2bce91198a477ad284a55
+source=("psifre::https://raw.githubusercontent.com/Padrosum/psifre/$_commit/pfsifre")
+sha256sums=(44fddf4006d81865634cc6ccaf9df5806a6fc9fbb098e7473a89726869586334)
+
+prepare() {
+  sed -i "1s|^#!.*|#!$PREFIX/bin/bash|" psifre
+}
+
+package() {
+  install -Dm755 psifre "$pkgdir$PREFIX/bin/psifre"
+}
