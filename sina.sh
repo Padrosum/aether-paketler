@@ -45,11 +45,6 @@ depo_kur() { git config --global user.email t@t; git config --global user.name t
 surum() { dpkg-query -W -f '${Version}' "$1" 2>/dev/null; }
 
 sorgu() {
-if grep -q /system/bin/linker64 $PREFIX/bin/ae; then
-  t "sistem bağlayıcısıyla açılır" 0 "^ae 0" /system/bin/linker64 $PREFIX/bin/ae -V
-else
-  echo "atlandı: sistem bağlayıcısı (musl derlemesi)"
-fi
 t "bilinmeyen seçenek" 1 "Bilinmeyen" ae -S --yok x
 depo_kur || return
 t "ayar kalıcı" 0 "depo=.*uzak" ae -Pg

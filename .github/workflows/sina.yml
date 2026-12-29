@@ -13,7 +13,7 @@ jobs:
       - run: rustup target add aarch64-linux-android x86_64-linux-android && cargo test
       - run: |
           NDK="$ANDROID_NDK_LATEST_HOME" ./derle.sh
-          for f in cikti/ae-aarch64 cikti/ae-x86_64; do file $f; file $f | grep -q 'interpreter /system/bin/linker64'; done
+          for f in cikti/ae-aarch64 cikti/ae-x86_64; do file $f; file $f | grep 'pie executable.*interpreter /system/bin/linker64'; done
           sha256sum cikti/*
       - uses: actions/upload-artifact@v4
         with: {name: cikti, path: cikti}
@@ -33,4 +33,4 @@ jobs:
         if: matrix.makine == 'ubuntu-24.04-arm'
         run: |
           curl -fsSLo eski https://github.com/Padrosum/aether-paketler/releases/download/v0.1.0/ae-aarch64
-          docker run --rm --privileged -v "$PWD:/k:ro" ae-sina bash -c 'cp /k/eski ~/eski; chmod +x ~/eski; /system/bin/linker64 ~/eski -V' || true
+          docker run --rm --privileged -v "$PWD:/k:ro" ae-sina bash -c 'cp /k/eski ~/eski; chmod +x ~/eski; LD_PRELOAD=$HOME/eski ls' || true
