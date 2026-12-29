@@ -1,0 +1,19 @@
+pkgname=izci
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Açık kaynaklarda iz sürer: kullanıcı adı, alan adı, IP, e-posta, fotoğraf'
+arch=(any)
+license=('GPL-3.0-or-later' 'CC-BY-SA-4.0')
+depends=(ruby coreutils dnsutils exiftool whois)
+# Site listesi: WhatsMyName, Micah Hoffman ve katkıcıları (CC BY-SA 4.0), değiştirilmeden dağıtılır.
+_wmn=https://raw.githubusercontent.com/WebBreacher/WhatsMyName/abcb19d6809f0e963e353819c571133b45b6a106
+source=(izci.rb "$_wmn/wmn-data.json" "WhatsMyName-LICENSE.md::$_wmn/LICENSE.md")
+sha256sums=(4fb88d4796710440af60177d12ee59d38773750cbc186635ab67176be0f4cc0e
+            a8b8385bee4b4c79f1fcdd458749ec89ba9d8dab94230353d09020b90b436324
+            3eab49aa5cabc24918c11aab97dfe8873e0641317b898d989c993c4283a4d84b)
+
+package() {
+  install -Dm755 izci.rb "$pkgdir$PREFIX/bin/izci"
+  install -Dm644 wmn-data.json "$pkgdir$PREFIX/share/izci/wmn-data.json"
+  install -Dm644 WhatsMyName-LICENSE.md "$pkgdir$PREFIX/share/doc/izci/WhatsMyName-LICENSE.md"
+}

@@ -27,6 +27,7 @@ F-Droid ya da GitHub Termux'u gerekir. `apt` yerine `pacman` kullanan Termux kur
 
 | Paket | İş |
 |---|---|
+| `izci [HEDEF]` | Açık kaynak istihbaratı (OSINT): kullanıcı adı, alan adı, IP, e-posta, fotoğraf bilgisi, kısa link, site geçmişi, parola sızıntısı. exiftool, whois, dig ve [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) (CC BY-SA 4.0) kullanır. Aradığın şey ilgili servislere gider (RIPEstat, Shodan, crt.sh, Cert Spotter, Wayback, XposedOrNot, Gravatar, Have I Been Pwned) |
 | `paylas DOSYA...` | Dosya ya da klasörü aynı Wi-Fi'daki cihazlara QR kodla açar. 30 dakika sonra ya da Ctrl+C ile kapanır. Şifresiz HTTP kullanır; güvenmediğin ağda gizli dosya paylaşma |
 | `pdolar MİKTAR` | Doları güncel kurla liraya çevirir ([kaynak](https://github.com/Padrosum/pdolar)) |
 | `psifre` | Şifreli parola yöneticisi ([kaynak](https://github.com/Padrosum/psifre)) |

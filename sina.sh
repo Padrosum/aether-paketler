@@ -14,7 +14,7 @@ if [ "${1-}" != ic ]; then
     [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
   fi
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci
   declare -A is
   for g; do
     i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -129,6 +129,61 @@ t "-Rs ruby'yi de kaldırır" 0 "" ae -Rs sayac palet paylas --noconfirm
 t "ruby gitti" 1 "" ae -Q ruby
 }
 
+izci() { # ağsız: siteler yerelde taklit edilir
+depo_kur || return
+t "izci kurulur" 0 "" ae -S izci --noconfirm
+t "izci yardım" 0 "iz sür" command izci --help
+t "izci site listesi gerçek" 0 "^[5-9][0-9][0-9]$" command ruby -rjson -e 'puts JSON.parse(File.read("#{ENV["PREFIX"]}/share/izci/wmn-data.json"))["sites"].size'
+cat >s.rb <<'R'
+require "socket"; require "json"
+s = TCPServer.new("127.0.0.1", 8098)
+b = "http://127.0.0.1:8098"
+g = ->(n, u, **x) { { "name" => n, "uri_check" => "#{b}/#{u}/{account}", "e_code" => 200, "e_string" => "profil", "m_string" => "yok", "m_code" => 404, "cat" => "social" }.merge(x.transform_keys(&:to_s)) }
+File.write("liste.json", JSON.dump("sites" => [g["VarSite", "var"], g["YokSite", "yok"], g["Yalanci", "hep"], g["Engelli", "engel"], g["Yetiskin", "hep", cat: "xx NSFW xx"],
+  g["Kotu\e[31mAd", "var"], { **g["PostSite", "post"], "uri_check" => "#{b}/post", "uri_pretty" => "#{b}/u/{account}", "post_body" => '{"a":"{account}"}' }]))
+loop do
+  Thread.new(s.accept) do |c|
+    y = c.gets.split[1]; n = 0
+    while (l = c.gets) && l != "\r\n" do n = $1.to_i if l =~ /content-length: (\d+)/i end
+    g = n > 0 ? c.read(n) : ""
+    k, m = case y when "/var/deneme" then [200, "profil"] when %r{^/hep/} then [200, "profil"] when %r{^/engel/} then [403, "dur"]
+           when "/post" then g == '{"a":"deneme"}' ? [200, "profil"] : [404, "yok"] else [404, "yok"] end
+    c.write "HTTP/1.1 #{k} X\r\nContent-Length: #{m.bytesize}\r\nConnection: close\r\n\r\n#{m}"; c.close
+  end
+end
+R
+command ruby s.rb & sp=$!; for _ in $(seq 20); do curl -s http://127.0.0.1:8098/ >/dev/null && break; sleep .3; done
+export IZCI_VERI=$HOME/liste.json
+command izci kullanici deneme --kaydet >k.txt 2>&1
+t "izci bulur (GET ve POST)" 0 "PostSite http://127.0.0.1:8098/u/deneme" grep -E "✓ (VarSite|PostSite)" k.txt
+t "izci sayıları" 0 "" bash -c 'grep -qE "Bulunan +3$" k.txt && grep -qE "Yok +1$" k.txt && grep -qE "Bakılamadı +2 " k.txt'
+t "izci yalancı ve yetişkin siteyi göstermez" 1 "" grep -E "✓ (Yalanci|Yetiskin|YokSite)" k.txt
+t "izci uzak metinle terminali bozmaz" 1 "" grep -q $'\e' k.txt
+t "izci raporu yalnız sahibine açık" 0 "^600$" bash -c 'stat -c %a ~/izci-raporlari/*.md'
+t "izci raporda bakılamayanlar" 0 "Engelli, Yalanci" bash -c 'cat ~/izci-raporlari/*.md'
+unset IZCI_VERI; kill $sp
+command ruby -rzlib -e 'c=->(t,d){[d.bytesize].pack("N")+t+d+[Zlib.crc32(t+d)].pack("N")}; File.binwrite("a.png","\x89PNG\r\n\x1a\n".b+c["IHDR",[1,1,8,2,0,0,0].pack("NNCCCCC")]+c["IDAT",Zlib.deflate("\0\0\0\0")]+c["IEND",""])'
+exiftool -q -overwrite_original -GPSLatitude=41.0082 -GPSLatitudeRef=N -GPSLongitude=28.9784 -GPSLongitudeRef=E a.png
+t "izci foto konumu bulur, temiz kopya çıkarır" 0 "41.0082, 28.9784" command izci a.png --temizle
+t "izci temiz kopyada konum yok" 0 "Konum bilgisi yok" command izci foto a-temiz.png
+t "izci foto PDF'i temiz saymaz" 1 "yalnız JPEG" command izci foto liste.json --temizle
+t "izci iç ağa bağlanmaz" 0 "iç ağ adresi" command izci link http://127.0.0.1:8098/
+t "izci özel IP" 0 "Özel ya da ayrılmış" command izci 192.168.1.1
+t "izci kabuk enjeksiyonu" 1 "Alan adı değil" command izci alan 'a.com;id'
+t "izci parolayı komutta istemez" 1 "geçmişte kalır" command izci parola gizli
+t "izci menü" 0 "Özel ya da ayrılmış" command python3 - <<'P'
+import os, pty
+p, f = pty.fork()
+if p == 0: os.execvp("izci", ["izci"])
+def bekle(m):
+    o = b""
+    while m.encode() not in o: o += os.read(f, 4096)
+    print(o.decode(errors="replace"), flush=True)
+bekle("çık):"); os.write(f, b"3\n"); bekle("ADRES:"); os.write(f, b"10.0.0.1\n"); bekle("raporu kaydet"); os.write(f, b"\n"); bekle("çık):"); os.write(f, b"\n")
+os._exit(os.waitstatus_to_exitcode(os.waitpid(p, 0)[1]))
+P
+}
+
 betikler() {
 depo_kur || return
 t "pdolar ve psifre kurulur" 0 "" ae -S pdolar psifre --noconfirm
@@ -183,5 +238,5 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
-case $2 in kendi|ruby|betikler) umask 077 ;; esac   # bazı telefonlardaki gibi
+case $2 in kendi|ruby|betikler|izci) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]
