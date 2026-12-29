@@ -2,6 +2,7 @@
 # Bilgisayarda çalışır: cikti/ altına ikili ve .deb üretir. ./derle.sh [mimari...]
 # Yayımlanan dosyalar NDK=... ile (GitHub'da) derlenir. NDK yoksa çıkan musl ikilisi yalnız yerel sınama içindir:
 # bazı telefonlar programı linker64 ile açar ve onu "unexpected e_type: 2" diye reddeder.
+# -Zxz: Ubuntu varsayılanı zstd'dir; zstd programı olmayan telefonda apt "Could not read meta data" der.
 # dpkg-deb yoksa Termux imajındaki kullanılır.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -32,10 +33,10 @@ Description: Termux için yay benzeri paket yardımcısı
 C
 done
 if command -v dpkg-deb >/dev/null; then
-  for m; do dpkg-deb --root-owner-group -b cikti/$m cikti/ae_${s}_$m.deb; done
+  for m; do dpkg-deb -Zxz --root-owner-group -b cikti/$m cikti/ae_${s}_$m.deb; done
 else
   tar -C cikti -c "$@" | docker run --rm -i termux/termux-docker:x86_64 bash -c \
-    'cd ~ && mkdir w && cd w && tar -x && for m in *; do dpkg-deb --root-owner-group -b $m '"ae_${s}_"'$m.deb >&2; done && tar -c *.deb' | tar -C cikti -x
+    'cd ~ && mkdir w && cd w && tar -x && for m in *; do dpkg-deb -Zxz --root-owner-group -b $m '"ae_${s}_"'$m.deb >&2; done && tar -c *.deb' | tar -C cikti -x
 fi
 for m; do mv cikti/$m/$P/bin/ae cikti/ae-$m; rm -r cikti/$m; done
 ls -l cikti

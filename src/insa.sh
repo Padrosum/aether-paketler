@@ -99,6 +99,6 @@ for b in preinst postinst prerm postrm; do
   [ ! -f "$tarif/$b" ] || install -m755 "$tarif/$b" "$pkgdir/DEBIAN/$b"
 done
 rm -f "$cikti".*
-dpkg-deb --root-owner-group -b "$pkgdir" "$cikti.yeni" >/dev/null
+dpkg-deb -Zxz --root-owner-group -b "$pkgdir" "$cikti.yeni" >/dev/null
 mv "$cikti.yeni" "$cikti"
 chmod -R u+w "$srcdir"; rm -rf "$srcdir" "$pkgdir"
