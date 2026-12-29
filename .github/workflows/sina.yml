@@ -1,11 +1,36 @@
 name: termux
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  sina:
-    runs-on: ubuntu-24.04-arm
+  derle:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: rustup target add aarch64-unknown-linux-musl && cargo test
-      - run: ./derle.sh aarch64 && chmod -R a+rX . && ./sina.sh
+      - run: rustup target add aarch64-linux-android x86_64-linux-android && cargo test
+      - run: |
+          NDK="$ANDROID_NDK_LATEST_HOME" ./derle.sh
+          for f in cikti/ae-aarch64 cikti/ae-x86_64; do file $f; file $f | grep -q 'interpreter /system/bin/linker64'; done
+          sha256sum cikti/*
+      - uses: actions/upload-artifact@v4
+        with: {name: cikti, path: cikti}
+  sina:
+    needs: derle
+    strategy:
+      fail-fast: false
+      matrix:
+        makine: [ubuntu-24.04-arm, ubuntu-24.04]
+    runs-on: ${{ matrix.makine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: cikti, path: cikti}
+      - run: chmod -R a+rX . && ./sina.sh
+      - name: 0.1.0 hatasını yeniden üret (bilgi)
+        if: matrix.makine == 'ubuntu-24.04-arm'
+        run: |
+          curl -fsSLo eski https://github.com/Padrosum/aether-paketler/releases/download/v0.1.0/ae-aarch64
+          docker run --rm --privileged -v "$PWD:/k:ro" ae-sina bash -c 'cp /k/eski ~/eski; chmod +x ~/eski; /system/bin/linker64 ~/eski -V' || true

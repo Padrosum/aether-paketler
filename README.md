@@ -53,7 +53,7 @@ Tarif senin yetkilerinle çalışır, yalıtım yoktur.
 
 `cargo test`, `./derle.sh`, `./sina.sh [grup]`. Sınama Docker'daki resmî Termux imajında, GitHub'da ARM üzerinde çalışır.
 
-Yeni `ae` sürümü: `Cargo.toml` ve `ae/PKGBUILD` sürümünü artır, `./derle.sh`, `cikti/` dosyalarını Release'e yükle, özetleri
+Yeni `ae` sürümü: `Cargo.toml` ve `ae/PKGBUILD` sürümünü artır, dalı gönder, GitHub'ın derlediği `cikti` dosyalarını Release'e yükle, özetleri
 `ae/PKGBUILD` içine yaz, `ae --index`. Sonra termux-padros'taki `AE_URL` ve `AE_SHA`.
 
 ## Lisans
