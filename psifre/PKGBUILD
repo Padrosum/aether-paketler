@@ -6,7 +6,7 @@ arch=(any)
 url=https://github.com/Padrosum/psifre
 license=('GPL-3.0')
 depends=(bash coreutils findutils gawk grep ncurses-utils openssl-tool sed)
-_commit=1c362a959334f5de26f2bce91198a477ad284a55
+_commit=ff91156e1b2165928d9ea713e611bac3ae72c9ad
 source=("psifre::https://raw.githubusercontent.com/Padrosum/psifre/$_commit/pfsifre")
 sha256sums=(4bcdaf56179468839375f0a778fb1bdccc6c6c8ca34397f27935f11234a89c85)
 
