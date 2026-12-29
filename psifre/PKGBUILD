@@ -1,14 +1,14 @@
 pkgname=psifre
-pkgver=2026.09.05
+pkgver=2026.12.30
 pkgrel=1
 pkgdesc='Şifreli parola yöneticisi'
 arch=(any)
 url=https://github.com/Padrosum/psifre
 license=('GPL-3.0')
-depends=(bash coreutils findutils gawk grep ncurses-utils openssl-tool)
+depends=(bash coreutils findutils gawk grep ncurses-utils openssl-tool sed)
 _commit=1c362a959334f5de26f2bce91198a477ad284a55
 source=("psifre::https://raw.githubusercontent.com/Padrosum/psifre/$_commit/pfsifre")
-sha256sums=(44fddf4006d81865634cc6ccaf9df5806a6fc9fbb098e7473a89726869586334)
+sha256sums=(4bcdaf56179468839375f0a778fb1bdccc6c6c8ca34397f27935f11234a89c85)
 
 prepare() {
   sed -i "1s|^#!.*|#!$PREFIX/bin/bash|" psifre
