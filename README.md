@@ -13,8 +13,8 @@ Tarif gerçek bir `.deb` üretir; tek paket veritabanı vardır.
 
 ```sh
 pkg upgrade
-curl -fLO https://github.com/Padrosum/aether-paketler/releases/download/v0.1.0/ae_0.1.0-1_aarch64.deb
-apt install ./ae_0.1.0-1_aarch64.deb
+curl -fLO https://github.com/Padrosum/aether-paketler/releases/download/v0.1.1/ae_0.1.1-1_aarch64.deb
+apt install ./ae_0.1.1-1_aarch64.deb
 ae --depo https://github.com/Padrosum/aether-paketler --save
 ae            # listeleri yenile, her şeyi yükselt
 ae neovim     # ara, numarayla seç
