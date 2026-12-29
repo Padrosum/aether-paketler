@@ -1,0 +1,19 @@
+pkgname=ae
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Termux için yay benzeri paket yardımcısı'
+arch=(aarch64 x86_64)
+url=https://github.com/Padrosum/aether-paketler
+license=('GPL-3.0-or-later')
+depends=(apt bash coreutils curl diffutils dpkg findutils git sed tar unzip)
+source=("ae::$url/releases/download/v$pkgver/ae-$CARCH" tamamla.fish)
+case $CARCH in
+  aarch64) sha256sums=(aefd8592316a9c01d749f6c373e9e3dbab9e309f10d0dbf1c78cb4bced8aa9a9) ;;
+  x86_64) sha256sums=(60fb2f3f73aeb099f6c453bfdca5f3f6934e3d080ced071bcddbd588ddb90f7b) ;;
+esac
+sha256sums+=(f054b9c9ab1e8d50cae27918e7b45ef92a9b0f3e4f2c426ba673134785920161)
+
+package() {
+  install -Dm755 ae "$pkgdir$PREFIX/bin/ae"
+  install -Dm644 tamamla.fish "$pkgdir$PREFIX/share/fish/vendor_completions.d/ae.fish"
+}

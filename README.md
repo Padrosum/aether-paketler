@@ -1,0 +1,61 @@
+# aether-paketler
+
+Termux paket depomuz ve onu kullanan `ae` komutu.
+
+## ae
+
+Termux için yay benzeri paket yardımcısı. Termux paketleri `apt` ile, kendi paketlerimiz PKGBUILD benzeri tariflerle kurulur.
+Tarif gerçek bir `.deb` üretir; tek paket veritabanı vardır.
+
+## Kurulum
+
+[termux-padros](https://github.com/Padrosum/termux-padros) kullanıyorsan `guncelle` yeterli. Tek başına:
+
+```sh
+pkg upgrade
+curl -fLO https://github.com/Padrosum/aether-paketler/releases/download/v0.1.0/ae_0.1.0-1_aarch64.deb
+apt install ./ae_0.1.0-1_aarch64.deb
+ae --depo https://github.com/Padrosum/aether-paketler --save
+ae            # listeleri yenile, her şeyi yükselt
+ae neovim     # ara, numarayla seç
+ae -h         # bütün komutlar
+```
+
+F-Droid ya da GitHub Termux'u gerekir. `apt` yerine `pacman` kullanan Termux kurulumu desteklenmez.
+
+## Kendi depomuz
+
+Depo sıradan bir git deposudur: her paket için `ad/PKGBUILD`, kökte `liste.txt`. Bu depo öyledir; `src/` ise `ae`nin kaynağıdır.
+
+```sh
+ae --index KLASÖR          # liste.txt üretir; her değişiklikten sonra çalıştır, commit'le
+ae -Sy && ae -S sayac
+```
+
+PKGBUILD alanları: `pkgname pkgver pkgrel epoch pkgdesc arch url license depends makedepends provides conflicts replaces
+source sha256sums backup`, işlevler `prepare pkgver build package`. Farklar:
+
+- Bağımlılıklar Termux adlarıyla, Debian biçiminde yazılır: `depends=('ruby (>= 3.0)')`.
+- Dosyalar `$pkgdir$PREFIX/...` altına konur; dışına yazan tarif reddedilir.
+- Her dosyanın SHA-256'sı zorunludur; `SKIP` yalnız `git+https://` kaynaklarında geçer.
+- Kurulum betikleri klasördeki `postinst`, `prerm` gibi dosyalardır.
+
+Yeni ya da değişen tarif, çalıştırılmadan önce gösterilir ve onay istenir. `--noconfirm` bunu da atlar.
+Tarif senin yetkilerinle çalışır, yalıtım yoktur.
+
+## yay'dan farklar
+
+- `-Pw` (haberler), paket grupları (`-Sg`), `-W` (oy), PGP ve AUR adres seçenekleri yok: Termux'ta karşılıkları yok.
+- `-F` için `apt-file` gerekir.
+- `-Syy`, `-Sy` ile aynıdır. `-Si` yerine `-Sii` ayrıntısı yoktur.
+
+## Geliştirme
+
+`cargo test`, `./derle.sh`, `./sina.sh [grup]`. Sınama Docker'daki resmî Termux imajında, GitHub'da ARM üzerinde çalışır.
+
+Yeni `ae` sürümü: `Cargo.toml` ve `ae/PKGBUILD` sürümünü artır, `./derle.sh`, `cikti/` dosyalarını Release'e yükle, özetleri
+`ae/PKGBUILD` içine yaz, `ae --index`. Sonra termux-padros'taki `AE_URL` ve `AE_SHA`.
+
+## Lisans
+
+GPL-3.0-or-later

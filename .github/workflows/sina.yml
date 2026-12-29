@@ -1,0 +1,11 @@
+name: termux
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  sina:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-unknown-linux-musl && cargo test
+      - run: ./derle.sh aarch64 && chmod -R a+rX . && ./sina.sh

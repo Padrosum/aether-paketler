@@ -1,0 +1,13 @@
+pkgname=palet
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Terminalin 16 rengini gösterir'
+arch=(any)
+license=('GPL-3.0-or-later')
+depends=(ruby)
+source=(palet.rb)
+sha256sums=(1f089144b186f1e29f2527a9c0acca209bf91e9e66426703a686b7eb83b36f78)
+
+package() {
+  install -Dm755 palet.rb "$pkgdir$PREFIX/bin/palet"
+}

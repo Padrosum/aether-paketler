@@ -1,0 +1,162 @@
+#!/bin/bash
+# Gerçek Termux'ta uçtan uca sınama. Bilgisayarda: ./derle.sh && ./sina.sh [grup...]
+# Gruplar birbirinden bağımsızdır, ayrı konteynerlerde aynı anda çalışır.
+if [ "${1-}" != ic ]; then
+  cd "$(dirname "$0")"
+  m=$(uname -m); taban=termux/termux-docker:$m
+  yetki=(); [ $m = aarch64 ] && yetki=(--privileged)   # ARM imajı bunu ister
+  if ! docker image inspect ae-sina >/dev/null 2>&1; then
+    echo "Taban imaj hazırlanıyor (bir kez)"
+    docker run "${yetki[@]}" --name ae-sina-hazirlik $taban bash -c 'export DEBIAN_FRONTEND=noninteractive
+      apt-get update -qq && apt-get -y -qq -o Dpkg::Options::=--force-confnew full-upgrade && apt-get install -y -qq git' >/dev/null 2>&1 &&
+      docker commit ae-sina-hazirlik ae-sina >/dev/null; r=$?
+    docker rm ae-sina-hazirlik >/dev/null
+    [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
+  fi
+  d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby
+  declare -A is
+  for g; do
+    i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
+    timeout 300 docker run "${yetki[@]}" --rm -v "$PWD:/kaynak:ro" $i bash /kaynak/sina.sh ic $g >"$d/$g" 2>&1 & is[$g]=$!
+  done
+  son=0
+  for g; do wait ${is[$g]} || son=1; echo "## $g"; cat "$d/$g"; done
+  exit $son
+fi
+cd ~; n=0 kotu=0 SECONDS=0
+t() { # t AD BEKLENEN_KOD DESEN KOMUT...   (desen "!x": x geçmemeli)
+  local ad=$1 kod=$2 desen=$3 c r; shift 3; n=$((n+1))
+  c=$("$@" 2>&1 </dev/stdin); r=$?
+  local ok=1
+  [ "$r" = "$kod" ] || ok=0
+  case $desen in "") ;; !*) grep -qE -- "${desen#!}" <<<"$c" && ok=0 ;; *) grep -qE -- "$desen" <<<"$c" || ok=0 ;; esac
+  if [ $ok = 1 ]; then echo "ok   $ad"; else kotu=$((kotu+1)); echo "HATA $ad (kod $r, beklenen $kod)"; tail -25 <<<"$c" | sed 's/^/     | /'; fi
+}
+export DEBIAN_FRONTEND=noninteractive
+[ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
+apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet} ~/uzak
+gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
+tarif() { # ad sürüm ek-satırlar
+  mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
+  echo "package() { install -d \$pkgdir\$PREFIX/bin; echo 'echo $1 $2' >\$pkgdir\$PREFIX/bin/$1; chmod 755 \$pkgdir\$PREFIX/bin/$1; }"; } >~/uzak/$1/PKGBUILD; }
+depo_kur() { git config --global user.email t@t; git config --global user.name t; git -C ~/uzak init -q; gonder; ae --depo ~/uzak --save >/dev/null; ae -Sya; }
+surum() { dpkg-query -W -f '${Version}' "$1" 2>/dev/null; }
+
+sorgu() {
+t "bilinmeyen seçenek" 1 "Bilinmeyen" ae -S --yok x
+depo_kur || return
+t "ayar kalıcı" 0 "depo=.*uzak" ae -Pg
+t "-Sy" 0 "" ae -Sy
+t "-Ss iki depo" 0 "aether/sayac" ae -Ss sayac
+t "-Ss termux" 0 "termux-main/ripgrep" ae -Ss ripgrep
+t "-Ss yok" 1 "" ae -Ss olmayanbirsey123
+t "-Si termux" 0 "SHA-256" ae -Si ripgrep
+t "-Si aether" 0 "ruby" ae -Si sayac
+t "-Sl" 0 "aether palet" ae -Sl aether
+t "-Qi" 0 "Gerektirenler" ae -Qi bash
+t "-Ql" 0 "bin/bash" ae -Ql bash
+t "-Qo komut" 0 "sahibi: bash" ae -Qo bash
+t "-Qo yok" 1 "" ae -Qo ~/uzak
+t "-Qk" 0 "sorun yok" ae -Qk ae
+t "-Qm" 0 "^ae " ae -Qm
+t "-Qs" 0 "yerel/bash" ae -Qs bash
+t "-T var" 0 "" ae -T "bash>=1"
+t "-T yok" 127 "bash>=99" ae -T "bash>=99"
+t "-Ps" 0 "Kurulu paket" ae -Ps
+t "-Dk" 0 "" ae -Dk
+t "-Gp termux" 0 "TERMUX_PKG" ae -Gp ripgrep
+t "-G aether" 0 "hazır" ae -G palet
+
+t "-S apt-file" 0 "" ae -S apt-file --noconfirm
+t "-Fy ve -F" 0 "ripgrep" ae -Fy rg
+t "-Fl" 0 "bin/rg" ae -Fl ripgrep
+}
+
+yukseltme() {
+ae --depo ~/yok --save >/dev/null
+ilk=$(ae -Quq | head -1)
+eski=$(surum "$ilk")
+t "-Qu" 0 "->" ae -Qu
+t "--ignore ve numarayla hariç" 0 "yoksayılıyor" bash -c "echo 1 | ae -Su --ignore $ilk --noconfirm"
+[ "$(surum "$ilk")" = "$eski" ]; t "$ilk eski sürümde kaldı" 0 "" test $? = 0
+t "geri kalan yalnız $ilk" 0 "^$ilk$" ae -Quq
+t "menüde 1 hariç" 0 "Hariç" bash -c "echo 1 | ae -Su"
+t "$ilk hala bekliyor" 0 "^$ilk$" ae -Quq
+t "bozuk depo yükseltmeyi engellemez" 0 "yenilenemedi" ae -Syu --noconfirm
+t "bekleyen yok" 1 "" ae -Qu
+
+}
+
+kurma() {
+depo_kur || return
+t "-Sp" 0 "https://.*ripgrep" ae -Sp ripgrep
+t "-Sw" 0 "" ae -Sw ripgrep --noconfirm
+t "-Sw kurmadı" 1 "" ae -Q ripgrep
+t "-S" 0 "" ae -S ripgrep --noconfirm
+t "--needed" 0 "güncel" ae -S ripgrep --needed
+t "bağımlılığı reddet" 1 "ripgrep bozulur" ae -R pcre2 --noconfirm
+t "-Rs" 0 "" ae -Rs ripgrep --noconfirm
+t "ripgrep gitti" 1 "" ae -Q ripgrep
+t "--asdeps" 0 "" ae -S tree --asdeps --noconfirm
+t "-Qdt" 0 "^tree " ae -Qdt
+t "-Yc" 0 "" ae -Yc --noconfirm
+t "tree gitti" 1 "" ae -Q tree
+tarif hafif 1.0; gonder; ae -Sya >/dev/null 2>&1
+t "menüden seçim" 0 "" bash -c "printf '1\ne\n' | ae hafif -a"
+t "menüden kurulan çalışır" 0 "hafif 1.0" hafif
+t "menüden kurulan açık sayılır" 0 "^hafif " ae -Qe
+t "menüde boş seçim" 0 "Yapılacak bir şey yok" bash -c "echo | ae ripgrep"
+}
+
+ruby() {
+depo_kur || return
+t "sayac kurulur" 0 "" ae -S sayac palet --noconfirm
+t "sayac çalışır" 0 "doldu" sayac 1
+t "palet çalışır" 0 "" palet
+t "sayac depo dışı" 0 "^sayac " ae -Qm
+t "ruby otomatik" 0 "^ruby " ae -Qd
+t "-Rs ruby'yi de kaldırır" 0 "" ae -Rs sayac palet --noconfirm
+t "ruby gitti" 1 "" ae -Q ruby
+}
+
+kendi() {
+depo_kur || return
+tarif alt 1.0; tarif ust 1.0 'depends=(alt) makedepends=(tree)'; gonder; ae -Sy >/dev/null 2>&1
+t "inceleme reddi" 1 "Vazgeçildi" bash -c "echo h | ae -S ust"
+t "reddedilen kurulmadı" 1 "" ae -Q ust
+t "bağımlı kurulum + --removemake" 0 "" ae -S ust --noconfirm --removemake
+t "ust çalışır" 0 "ust 1.0" ust
+t "alt otomatik" 0 "^alt " ae -Qd
+t "tree kaldırıldı" 1 "" ae -Q tree
+tarif alt 1.1; gonder
+t "tarif farkı gösterilir" 0 "pkgver=1.1" bash -c "printf '\ne\n' | ae -Syu"
+t "alt yükseldi" 0 "alt 1.1" alt
+t "alt hala otomatik" 0 "^alt " ae -Qd
+tarif kotu 1.0 'source=(a.txt) sha256sums=(0000000000000000000000000000000000000000000000000000000000000000)'; echo x >~/uzak/kotu/a.txt
+tarif d1 1.0 'depends=(d2)'; tarif d2 1.0 'depends=(d1)'
+gonder; ae -Sy >/dev/null 2>&1
+t "bozuk SHA" 1 "uyuşmuyor" ae -S kotu --noconfirm
+t "döngü" 1 "Döngüsel" ae -S d1 --noconfirm
+t "bulunamayan" 1 "bulunamadı" ae -S olmayan123 --noconfirm
+mkdir ~/disari; printf 'pkgname=disari pkgver=1 pkgdesc=x\npackage() { mkdir -p $pkgdir/etc; echo >$pkgdir/etc/x; }\n' >~/disari/PKGBUILD
+t "PREFIX dışı" 1 "dışında" ae -B ~/disari --noconfirm
+git init -q ~/kod; echo 1 >~/kod/a; git -C ~/kod add -A; git -C ~/kod commit -qm 1
+tarif canli-git 1 "source=(git+file://$HOME/kod) sha256sums=(SKIP)
+pkgver() { echo 1.r\$(git -C kod rev-list --count HEAD); }"
+gonder; ae -Sy >/dev/null 2>&1
+t "git paketi" 0 "" ae -S canli-git --noconfirm
+t "devel güncel" 0 "Yükseltilecek paket yok" ae -Su --devel --noconfirm
+git -C ~/kod commit -q --allow-empty -m 2
+t "devel yeni commit" 0 "yeni commit" ae -Su --devel --noconfirm
+t "devel sürümü" 0 "1.r2-1" ae -Q canli-git
+t "-U dosya" 0 "" bash -c 'ae -U ~/.cache/ae/insa/alt/*.deb --noconfirm'
+t "-U http reddi" 1 "https" ae -U http://ornek/x.deb
+t "-Rc" 0 "" ae -Rc alt --noconfirm
+t "ust da gitti" 1 "" ae -Q ust
+t "-Scc" 0 "" ae -Scc --noconfirm
+t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
+}
+
+$2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]

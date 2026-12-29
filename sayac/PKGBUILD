@@ -1,0 +1,13 @@
+pkgname=sayac
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Terminalde odak sayacı'
+arch=(any)
+license=('GPL-3.0-or-later')
+depends=(ruby)
+source=(sayac.rb)
+sha256sums=(d362642cfc7be76b691647ea89d880e8400116c1ee0a09182b0c0412ac16fdfa)
+
+package() {
+  install -Dm755 sayac.rb "$pkgdir$PREFIX/bin/sayac"
+}
