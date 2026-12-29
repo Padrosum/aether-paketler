@@ -14,7 +14,7 @@ if [ "${1-}" != ic ]; then
     [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
   fi
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap
   declare -A is
   for g; do
     i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -196,6 +196,21 @@ t "psifre düz yazı saklamaz" 1 "" grep -r gizli-deger ~/.psifre
 t "psifre deposu yalnız sahibine açık" 0 "^700$" stat -c %a ~/.psifre
 }
 
+mehtap() {
+depo_kur || return
+t "mehtap kurulur" 0 "" ae -S mehtap --noconfirm
+t "mehtap ac" 0 "Açıldı" command mehtap ac
+t "nvim mehtap ile açılır" 0 "^mehtap 3 a$" nvim --headless "+lua io.write(vim.g.colors_name, ' ', vim.o.laststatus, ' ', vim.o.mouse, '\n')" +q
+t "mehtap görünümleri" 0 "mehtap-gunes light" nvim --headless "+Mehtap" "+Mehtap" "+lua io.write(vim.g.colors_name, ' ', vim.o.background, '\n')" +q
+t "mehtap seçimi hatırlar" 0 "mehtap-gunes" nvim --headless "+lua io.write(vim.g.colors_name, '\n')" +q
+t "mehtap çubuğu hatasız" 0 "Yaz.*Renk" nvim --headless "+set columns=45" "+lua io.write(vim.api.nvim_eval_statusline(require('mehtap').cubuk(), {maxwidth=45}).str, '\n')" +q
+t "mehtap kapat" 0 "Kapandı" command mehtap kapat
+t "kapatınca iz kalmaz" 0 "^yok$" nvim --headless "+lua io.write(vim.g.colors_name or 'yok', '\n')" +q
+mkdir -p ~/.config/nvim/plugin; echo benim >~/.config/nvim/plugin/mehtap.lua
+t "mehtap yabancı dosyaya dokunmaz" 1 "dokunulmadı" command mehtap ac
+t "mehtap kapat da dokunmaz" 1 "dokunulmadı" command mehtap kapat
+}
+
 kendi() {
 depo_kur || return
 tarif alt 1.0; tarif ust 1.0 'depends=(alt) makedepends=(tree)'; gonder; ae -Sy >/dev/null 2>&1
@@ -238,5 +253,5 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
-case $2 in kendi|ruby|betikler|izci) umask 077 ;; esac   # bazı telefonlardaki gibi
+case $2 in kendi|ruby|betikler|izci|mehtap) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]

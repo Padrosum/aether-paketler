@@ -1,0 +1,22 @@
+pkgname=mehtap
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Neovim için telefon teması: dokunmatik çubuk, üç görünüm'
+arch=(any)
+license=('GPL-3.0-or-later')
+depends=('neovim (>= 0.10)')
+source=(mehtap.lua renkler.lua mehtap.sh)
+sha256sums=(a0038c23d11ec458c0c1a8cf34cbd7527cd432f0baea6b1153442096672ed752
+            8213bca0131427950e9953a3cfce26e0b7e64e669dc2062b9ff7e604ed4501fa
+            47125913cad87aa68953d342146437b04fdcd1565ca332836aaef2b4b30ecce7)
+
+package() {
+  local y="$pkgdir$PREFIX/share/mehtap" g
+  install -Dm755 mehtap.sh "$pkgdir$PREFIX/bin/mehtap"
+  sed -i "1s|.*|#!$PREFIX/bin/sh|" "$pkgdir$PREFIX/bin/mehtap"
+  install -Dm644 mehtap.lua "$y/lua/mehtap/init.lua"
+  install -Dm644 renkler.lua "$y/lua/mehtap/renkler.lua"
+  install -d "$y/colors"
+  echo 'require("mehtap").gorunum("gece")' >"$y/colors/mehtap.lua"
+  for g in siyah gunes; do echo "require(\"mehtap\").gorunum(\"$g\")" >"$y/colors/mehtap-$g.lua"; done
+}
