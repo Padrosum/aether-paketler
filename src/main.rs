@@ -59,6 +59,22 @@ pub fn apt(o: &Ortam, is: &str) -> Command {
     c
 }
 
+/// Yerel .deb kurar. Bazı telefonlarda apt sağlam dosyayı okuyamıyor ("Could not read meta data");
+/// deneme kurulumu bile olmuyorsa iş dpkg'ye verilir. Kullanıcının apt'ta "hayır" demesi buraya düşmez.
+pub fn deb_kur(o: &Ortam, v: &[PathBuf]) -> Sonuc<()> {
+    let sec = ["--reinstall", "--allow-downgrades"];
+    let dene = Command::new("apt-get").args(["-s", "-y", "install"]).args(sec).args(v).output()?;
+    if dene.status.success() {
+        return calistir(apt(o, "install").args(sec).args(v));
+    }
+    let hata = String::from_utf8_lossy(&dene.stderr).into_owned();
+    if !hata.contains("Could not read meta data") {
+        return Err(format!("apt kuramadı:\n{}", hata.trim()).into());
+    }
+    eprintln!("uyarı: apt dosyayı okuyamadı, dpkg ile kuruluyor");
+    calistir(Command::new("dpkg").args(["--force-confdef", "--force-confold", "-i"]).args(v))
+}
+
 pub fn sor(soru: &str, varsayilan: &str) -> Sonuc<String> {
     print!("{soru}");
     io::stdout().flush()?;
@@ -863,7 +879,7 @@ fn dosyadan(o: &Ortam, db: &Db, i: &Is) -> Sonuc<()> {
     if i.v('w') {
         return Ok(());
     }
-    calistir(apt(o, "install").args(["--reinstall", "--allow-downgrades"]).args(&v))?;
+    deb_kur(o, &v)?;
     neden(o, &adlar, db, i)
 }
 

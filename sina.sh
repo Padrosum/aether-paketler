@@ -154,6 +154,10 @@ t "devel yeni commit" 0 "yeni commit" ae -Su --devel --noconfirm
 t "devel sürümü" 0 "1.r2-1" ae -Q canli-git
 t "-U dosya" 0 "" bash -c 'ae -U ~/.cache/ae/insa/alt/*.deb --noconfirm'
 t "-U http reddi" 1 "https" ae -U http://ornek/x.deb
+mkdir ~/k; printf '#!%s\nfor a; do case $a in *.deb) echo "E: Could not read meta data from $a" >&2; exit 100;; esac; done\nexec %s "$@"\n' $PREFIX/bin/bash $PREFIX/bin/apt-get >~/k/apt-get; chmod 755 ~/k/apt-get
+t "apt .deb okuyamazsa dpkg kurar" 0 "dpkg ile kuruluyor" env PATH=$HOME/k:$PATH ae -S alt --rebuild --noconfirm
+t "-U da öyle" 0 "dpkg ile kuruluyor" bash -c 'PATH=~/k:$PATH ae -U ~/.cache/ae/insa/alt/*.deb --noconfirm'
+t "alt çalışıyor" 0 "alt 1.1" alt
 t "-Rc" 0 "" ae -Rc alt --noconfirm
 t "ust da gitti" 1 "" ae -Q ust
 t "-Scc" 0 "" ae -Scc --noconfirm

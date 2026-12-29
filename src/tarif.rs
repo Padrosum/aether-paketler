@@ -1,5 +1,5 @@
 //! Kendi paket depomuz: git deposu + liste.txt, PKGBUILD'den .deb üretimi.
-use crate::{apt, calistir, db::{gruplar, Db}, sor, Ortam, Sonuc};
+use crate::{apt, calistir, deb_kur, db::{gruplar, Db}, sor, Ortam, Sonuc};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
@@ -260,7 +260,7 @@ pub fn kur(o: &Ortam, sira: &[Tarif], acik: &BTreeSet<String>) -> Sonuc<()> {
             return Err(format!("{}: derlenen paketin adı farklı", t.ad).into());
         }
         let oto = if acik.contains(&t.ad) { o.bagimli } else { db.oto.contains(&t.ad) || !db.kurulu.contains_key(&t.ad) };
-        calistir(apt(o, "install").args(["--reinstall", "--allow-downgrades"]).arg(&deb))?;
+        deb_kur(o, std::slice::from_ref(&deb))?;
         // apt, kullanıcı işlemi reddetse de bazı durumlarda 0 dönebilir.
         let yeni = Db::oku(&o.prefix)?;
         if yeni.kurulu.get(&t.ad).map(|p| p.surum.clone()) != Some(alan("Version")?) {
