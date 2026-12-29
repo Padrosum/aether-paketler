@@ -1,5 +1,6 @@
 # ae tarif çalıştırıcısı. Kullanım: insa.sh bilgi TARIF | insa.sh insa TARIF CALISMA CIKTI
 set -eE -o pipefail
+umask 022   # bazı telefonlarda 077; dpkg-deb 700 izinli DEBIAN klasörünü reddeder
 kip=$1 tarif=$(realpath "$2")
 hata() { echo "Tarif hatası: $*" >&2; exit 1; }
 : "${PREFIX:?PREFIX tanımlı değil}"

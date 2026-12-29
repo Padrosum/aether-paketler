@@ -171,4 +171,5 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
+case $2 in kendi|ruby) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]
