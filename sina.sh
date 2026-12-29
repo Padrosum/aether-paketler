@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -118,7 +118,14 @@ t "sayac çalışır" 0 "doldu" sayac 1
 t "palet çalışır" 0 "" palet
 t "sayac depo dışı" 0 "^sayac " ae -Qm
 t "ruby otomatik" 0 "^ruby " ae -Qd
-t "-Rs ruby'yi de kaldırır" 0 "" ae -Rs sayac palet --noconfirm
+t "paylas kurulur" 0 "" ae -S paylas --noconfirm
+mkdir pay; echo merhaba >"pay/Türkçe ad.txt"; echo iki >pay/b; paylas --ip 127.0.0.1 pay >pay.txt 2>&1 & pp=$!
+for _ in $(seq 20); do adres=$(grep -ao 'http://[0-9.:]*/[A-Za-z0-9]*' pay.txt) && break; sleep .5; done
+t "paylas listeler" 0 "Türkçe ad.txt" curl -fsS "$adres"
+t "paylas indirir" 0 "^merhaba$" curl -fsS "$adres/0/x"
+t "paylas anahtarsız vermez" 22 "404" curl -fsS "${adres%/*}/0"
+kill $pp; t "paylas QR basar" 0 "▀" cat pay.txt
+t "-Rs ruby'yi de kaldırır" 0 "" ae -Rs sayac palet paylas --noconfirm
 t "ruby gitti" 1 "" ae -Q ruby
 }
 

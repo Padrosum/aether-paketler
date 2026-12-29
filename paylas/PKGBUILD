@@ -1,0 +1,13 @@
+pkgname=paylas
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Dosyaları aynı Wi-Fi içinde QR kodla paylaşır'
+arch=(any)
+license=('GPL-3.0-or-later')
+depends=(ruby)
+source=(paylas.rb)
+sha256sums=(59d94fd62b2fab8c202c18d62b016824017169c0d2befb196ae380ab36f750eb)
+
+package() {
+  install -Dm755 paylas.rb "$pkgdir$PREFIX/bin/paylas"
+}

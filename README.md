@@ -23,6 +23,14 @@ ae -h         # bütün komutlar
 
 F-Droid ya da GitHub Termux'u gerekir. `apt` yerine `pacman` kullanan Termux kurulumu desteklenmez.
 
+## Paketler
+
+| Paket | İş |
+|---|---|
+| `paylas DOSYA...` | Dosya ya da klasörü aynı Wi-Fi'daki cihazlara QR kodla açar. 30 dakika sonra ya da Ctrl+C ile kapanır. Şifresiz HTTP kullanır; güvenmediğin ağda gizli dosya paylaşma |
+| `sayac [SANİYE]` | Odak sayacı |
+| `palet` | Terminalin 16 rengi |
+
 ## Kendi depomuz
 
 Depo sıradan bir git deposudur: her paket için `ad/PKGBUILD`, kökte `liste.txt`. Bu depo öyledir; `src/` ise `ae`nin kaynağıdır.
