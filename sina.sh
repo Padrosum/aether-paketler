@@ -14,7 +14,7 @@ if [ "${1-}" != ic ]; then
     [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
   fi
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap ajan
   declare -A is
   for g; do
     i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap,ajan} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -211,6 +211,49 @@ t "mehtap yabancı dosyaya dokunmaz" 1 "dokunulmadı" command mehtap ac
 t "mehtap kapat da dokunmaz" 1 "dokunulmadı" command mehtap kapat
 }
 
+ajan() { # Termux:API uygulaması taklit edilir; termux-* betikleri gerçektir
+depo_kur || return
+t "ajan kurulur" 0 "" ae -S ajan --noconfirm
+local v=$PREFIX/share/ajan/komutlar.txt b ad asil tur a o d e x eksik= kabul=
+for b in $PREFIX/bin/termux-*; do b=${b##*/}
+  dpkg -S $PREFIX/bin/$b 2>/dev/null | grep -q ^termux-api: || continue
+  [ $b = termux-sms-inbox ] || grep -q "^@[^|]*|[^|]*|$b|" $v || eksik+=" $b"
+done
+t "ajan bütün termux-api komutlarını kapsar" 0 "^$" echo "$eksik"
+printf '#!%s\nprintf "[%%s]" "$@"; echo; cat\n' $PREFIX/bin/bash >sahte; chmod 755 sahte; cp sahte $PREFIX/libexec/termux-api
+while IFS='|' read -r tur a o d e x; do
+  case $tur in
+    @*) ad=${tur#@}; asil=$o ;;
+    s) x=1; case $ad$a in konumkaynak) x=gps ;; konumistek) x=son ;; paylaşişlem) x=gönder ;; esac
+       case $ad$a in anahtarayrıntı) set -- listele ;; anahtar*) set -- üret k ;; sorsınır) set -- sayaç ;; sorseçenekler) set -- tek ;; *) set -- ;; esac
+       b=$(command ajan "$ad" "$@" "--$a" ${d:+"$x"} 2>&1 </dev/null) || true
+       ! grep -qiE "illegal option|unknown (option|param)|unrecognized|invalid (option|encoder)|bilinmeyen|ister \(" <<<"$b" || kabul+=" $ad:--$a" ;;
+  esac
+done <$v
+t "ajan seçeneklerini özgün komutlar tanır" 0 "^$" echo "$kabul"
+t "ajan değer çevirir" 0 "^\[Torch\]\[--ez\]\[enabled\]\[true\]" command ajan FENER AÇ
+t "ajan harfsiz yazımı tanır" 0 "\[--es\]\[provider\]\[network\]" command ajan konum --kaynak ag
+t "ajan özgün adı ve seçeneği tanır" 0 "\[duration_ms\]\[300\]" command ajan vibrate -d 300
+t "ajan boşluklu metni bölmez" 0 "\[title\]\[İki sözcük\]" command ajan bildirim --başlık "İki sözcük" --içerik=x
+t "ajan girdiyi iletir" 0 "^merhaba dünya$" bash -c 'echo "merhaba dünya" | ajan kopyala'
+t "ajan metindeki seçeneğe dokunmaz" 0 "^gel --dil aç$" command ajan konuş --dil türkçe gel --dil aç
+t "ajan sms seçenekleri" 0 "type == 1" command ajan sms --sayı 1 --süz "type == 1"
+t "ajan pencere" 0 "\[input_method\]\[radio\].*\[input_values\]\[a,b\]" command ajan sor tek --seçenekler a,b
+t "ajan --göster çalıştırmaz" 0 "^termux-wifi-enable false$" command ajan --göster wifi-güç kapat
+t "ajan bilinmeyen seçenek" 1 "bilinmeyen seçenek: --olmaz" command ajan pil --olmaz
+t "ajan bilinmeyen komut" 1 "bir komut yok" command ajan olmaz
+t "ajan eksik değer" 1 "bir değer ister" command ajan titret --süre
+t "ajan yardım bütün kılavuz" 0 "AJAN KILAVUZU" command ajan yardım
+t "ajan yardım tek komut" 0 "şarj oluyor" command ajan yardim pil
+t "ajan komut --yardım" 0 "ajan fener aç" command ajan fener --yardım
+t "ajan yardım özgün adla" 0 "termux-toast" command ajan yardım termux-toast
+t "ajan açıklamaları dar ekrana sığar" 0 "^0$" bash -c 'n=0; while IFS= read -r l; do [[ $l != "      "* || ${#l} -le 45 ]] || n=$((n+1)); done < <(COLUMNS=45 ajan yardım); echo $n'
+t "ajan yardım ekranda sayfalanır" 0 "KULLANIM.*|AÇIKLAMA" bash -c 'export TERM=xterm-256color; (sleep 2; printf q) | timeout 20 script -qec "stty rows 20 cols 45; ajan yardım" /dev/null'
+t "ajan kontrol uygulama yoksa" 1 "cevap vermedi" command ajan kontrol
+printf '#!%s\necho "{\\"percentage\\": 80}"\n' $PREFIX/bin/bash >$PREFIX/libexec/termux-api
+t "ajan kontrol uygulama varsa" 0 "çalışıyor" command ajan kontrol
+}
+
 kendi() {
 depo_kur || return
 tarif alt 1.0; tarif ust 1.0 'depends=(alt) makedepends=(tree)'; gonder; ae -Sy >/dev/null 2>&1
@@ -253,5 +296,5 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
-case $2 in kendi|ruby|betikler|izci|mehtap) umask 077 ;; esac   # bazı telefonlardaki gibi
+case $2 in kendi|ruby|betikler|izci|mehtap|ajan) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]

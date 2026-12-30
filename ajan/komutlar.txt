@@ -1,0 +1,555 @@
+# ajan komutları: hem kılavuz hem çeviri tablosu. Türkçe harfler sadeleştirilerek eşlenir.
+# @AD|DİĞER ADLAR|ÖZGÜN KOMUT|GRUP|ÖZET
+# k|kullanım  a|açıklama  d|özgün|türkçe|açıklama (ilk sözcük)  c|çıktı alanı|anlamı
+# s|türkçe|özgün[,özgün]|DEĞER|açıklama|türkçe=özgün ...
+# o|örnek|açıklama  i|izin  n|not  b|ilgili   Metindeki dikey çizgi \| yazılır.
+
+@pil|batarya|termux-battery-status|CİHAZ|Pil durumunu gösterir
+k|
+c|percentage|doluluk yüzdesi
+c|status|CHARGING şarj oluyor, DISCHARGING boşalıyor, FULL dolu, NOT_CHARGING şarj olmuyor
+c|plugged|UNPLUGGED takılı değil, PLUGGED_AC priz, PLUGGED_USB USB, PLUGGED_WIRELESS kablosuz
+c|health|GOOD iyi, OVERHEAT aşırı sıcak, COLD soğuk, DEAD ölü
+c|temperature|sıcaklık (°C)
+c|current|anlık akım
+o|ajan pil|
+o|ajan pil \| jq .percentage|yalnız yüzde
+
+@parlaklık|ekran|termux-brightness|CİHAZ|Ekran parlaklığını ayarlar
+k|0-255
+k|otomatik
+d|auto|otomatik|parlaklığı telefona bırakır
+o|ajan parlaklık 120|
+o|ajan parlaklık otomatik|
+i|Sistem ayarlarını değiştirme. İlk kullanımda ayar ekranı açılır; Termux:API'ye izin verip komutu yeniden çalıştır.
+
+@fener|ışık|termux-torch|CİHAZ|Feneri yakar, söndürür
+k|aç
+k|kapat
+d|on|aç|yakar
+d|off|kapat|söndürür
+o|ajan fener aç; sleep 5; ajan fener kapat|beş saniye yakar
+
+@titret|titreşim|termux-vibrate|CİHAZ|Telefonu titretir
+k|[--süre MS] [--zorla]
+s|süre|-d|MS|kaç milisaniye titreyeceği; verilmezse 1000
+s|zorla|-f||telefon sessizdeyken de titretir
+o|ajan titret --süre 300|
+o|make; ajan titret --zorla|iş bitince haber verir
+
+@ses|ses-düzeyi|termux-volume|CİHAZ|Ses düzeylerini gösterir, değiştirir
+k|
+k|KANAL DÜZEY
+a|Tek başına bütün kanalların düzeyini (volume) ve en yükseğini (max_volume) yazar. En yüksek düzey kanala ve telefona göre değişir; üstünü verirsen en yükseğe ayarlanır.
+d|music|müzik|müzik, video, oyun
+d|ring|zil|gelen arama
+d|notification|bildirim|bildirimler
+d|alarm|alarm|çalar saat
+d|system|sistem|sistem sesleri
+d|call|arama|görüşme sırasında
+o|ajan ses|
+o|ajan ses müzik 7|
+o|ajan ses zil 0|
+
+@ses-bilgi||termux-audio-info|CİHAZ|Ses donanımının bilgisini verir
+k|
+c|PROPERTY_OUTPUT_SAMPLE_RATE|çıkış örnekleme hızı
+c|BLUETOOTH_A2DP_IS_ON|Bluetooth kulaklık ya da hoparlör etkin mi
+c|WIREDHEADSET_IS_CONNECTED|kablolu kulaklık takılı mı
+
+@sensör|algılayıcı|termux-sensor|CİHAZ|Sensörleri listeler, canlı okur
+k|--liste
+k|--sensör ADLAR [--aralık MS] [--sayı N]
+k|--hepsi [--aralık MS] [--sayı N]
+k|--temizle
+s|liste|-l||telefondaki sensörleri listeler; tek başına kullanılır
+s|sensör|-s|ADLAR|dinlenecek sensörler, virgülle ayrılır; adın bir parçası yeter
+s|hepsi|-a||bütün sensörleri dinler; pili hızlı tüketebilir
+s|aralık|-d|MS|iki ölçüm arasındaki milisaniye
+s|sayı|-n|N|kaç ölçüm alınacağı; verilmezse Ctrl+C'ye kadar sürer
+s|temizle|-c||açık kalan sensörleri bırakır; tek başına kullanılır
+o|ajan sensör --liste|
+o|ajan sensör --sensör light --sayı 1|ışık sensörünü bir kez okur
+n|Sensör adları İngilizcedir ve telefona göre değişir; önce --liste ile bak.
+
+@duvarkağıdı|duvar-kağıdı|termux-wallpaper|CİHAZ|Duvar kâğıdını değiştirir
+k|--dosya RESİM [--kilit]
+k|--adres URL [--kilit]
+s|dosya|-f|RESİM|telefondaki resim
+s|adres|-u|URL|internetteki resim; --dosya ile birlikte verilmez
+s|kilit|-l||ana ekran yerine kilit ekranını değiştirir
+o|ajan duvarkağıdı --dosya manzara.jpg|
+o|ajan duvarkağıdı --dosya manzara.jpg --kilit|
+
+@parmakizi|parmak-izi parmak|termux-fingerprint|CİHAZ|Parmak iziyle doğrulama ister
+k|[--başlık METİN] [--altbaşlık METİN] [--açıklama METİN] [--iptal METİN]
+s|başlık|-t|METİN|pencerenin başlığı
+s|altbaşlık|-s|METİN|başlığın altındaki satır
+s|açıklama|-d|METİN|açıklama yazısı
+s|iptal|-c|METİN|iptal düğmesinin yazısı
+c|auth_result|AUTH_RESULT_SUCCESS doğrulandı, AUTH_RESULT_FAILURE doğrulanmadı, AUTH_RESULT_UNKNOWN sonuç yok
+c|failed_attempts|başarısız deneme sayısı
+c|errors|hatalar; ERROR_NO_HARDWARE okuyucu yok, ERROR_NO_ENROLLED_FINGERPRINTS kayıtlı parmak yok
+o|ajan parmakizi --başlık "Sen misin?" --iptal Vazgeç|
+o|ajan parmakizi \| grep -q SUCCESS && echo tamam|betikte kullanım
+n|Betikte çıkış koduna değil auth_result alanına bak.
+
+@kızılötesi|kumanda|termux-infrared-transmit|CİHAZ|Kızılötesi kumanda sinyali gönderir
+k|--frekans HZ DESEN
+a|DESEN, açık ve kapalı sürelerin mikrosaniye olarak virgülle yazılmış hâlidir. Toplamı 2 saniyeden kısa olmalıdır.
+s|frekans|-f|HZ|taşıyıcı frekans, zorunlu; kumandaların çoğu 38000 kullanır
+o|ajan kızılötesi --frekans 38000 9000,4500,560,560|
+n|Kızılötesi vericisi olmayan telefonda çalışmaz.
+b|kızılötesi-bilgi
+
+@kızılötesi-bilgi||termux-infrared-frequencies|CİHAZ|Vericinin desteklediği frekansları gösterir
+k|
+c|min, max|desteklenen aralığın alt ve üst sınırı (Hz)
+
+@nfc||termux-nfc|CİHAZ|NFC etiketi okur, yazar
+k|--oku kısa
+k|--oku tam
+k|--yaz --metin METİN
+s|oku|-r|BİÇİM|etiketi okur|kısa=short tam=full
+s|yaz|-w||etikete yazar; --metin ile kullanılır
+s|metin|-t|METİN|yazılacak metin
+o|ajan nfc --oku tam|komuttan sonra etiketi telefona yaklaştır
+o|ajan nfc --yaz --metin "Merhaba"|
+n|Yalnız NDEF biçimli etiketler desteklenir. Yazmak etiketteki eski içeriğin yerine geçer.
+
+@usb||termux-usb|CİHAZ|USB aygıtlarını listeler, erişim açar
+k|--liste
+k|[--izin] AYGIT
+k|[--izin] [--ortam] --çalıştır KOMUT AYGIT
+a|AYGIT, listedeki yol ya da "satıcıNo ürünNo" çiftidir. Aygıta doğrudan erişilemez; KOMUT'a açık bir dosya tanıtıcısı verilir.
+s|liste|-l||takılı aygıtları listeler
+s|izin|-r||gerekiyorsa izin penceresi açar
+s|çalıştır|-e|KOMUT|aygıtı açar, tanıtıcının numarasını KOMUT'a argüman olarak verir
+s|ortam|-E||numarayı argüman yerine TERMUX_USB_FD değişkeniyle verir
+o|ajan usb --liste|
+o|ajan usb --izin /dev/bus/usb/001/002|izin ister
+
+@balon|baloncuk|termux-toast|EKRAN VE BİLDİRİM|Ekranda kısa süre görünen yazı çıkarır
+k|[SEÇENEKLER] METİN
+k|KOMUT \| ajan balon
+s|kısa|-s||daha kısa süre gösterir
+s|konum|-g|YER|yazının yeri; verilmezse orta|üst=top orta=middle alt=bottom
+s|renk|-c|RENK|yazı rengi; verilmezse beyaz|beyaz=white siyah=black kırmızı=red yeşil=green mavi=blue sarı=yellow gri=gray
+s|zemin|-b|RENK|arka plan rengi; verilmezse gri|beyaz=white siyah=black kırmızı=red yeşil=green mavi=blue sarı=yellow gri=gray
+o|ajan balon Merhaba|
+o|ajan balon --konum üst --zemin siyah --renk "#C5A4FF" Bitti|
+n|Renk #RRGGBB ya da #AARRGGBB de olabilir; tırnak içinde yaz. Tanınmayan renk yok sayılır.
+n|Metin verilmezse girdi 3 saniye beklenir.
+b|bildirim
+
+@bildirim|bildir|termux-notification|EKRAN VE BİLDİRİM|Bildirim gösterir
+k|--başlık METİN --içerik METİN [SEÇENEKLER]
+k|KOMUT \| ajan bildirim --başlık METİN
+s|başlık|--title,-t|METİN|bildirimin başlığı
+s|içerik|--content,-c|METİN|bildirimin yazısı; verilmezse girdiden okunur
+s|kimlik|--id,-i|AD|bildirimin kimliği; aynı kimlikle gönderilen öncekinin yerine geçer
+s|sabit|--ongoing||kaydırınca gitmez; --kimlik ister
+s|tek-uyarı|--alert-once||bildirim güncellenince yeniden ses çıkarmaz
+s|öncelik|--priority|DÜZEY|önem|en-yüksek=max yüksek=high normal=default düşük=low en-düşük=min
+s|ses|--sound||bildirim sesi çalar
+s|titreşim|--vibrate|DESEN|milisaniyeler, virgülle: 500,1000,200
+s|eylem|--action|KOMUT|bildirime dokununca çalışır
+s|silinince|--on-delete|KOMUT|bildirim silinince çalışır
+s|düğme1|--button1|METİN|birinci düğmenin yazısı
+s|düğme1-eylem|--button1-action|KOMUT|birinci düğmeye basınca çalışır
+s|düğme2|--button2|METİN|ikinci düğmenin yazısı
+s|düğme2-eylem|--button2-action|KOMUT|ikinci düğmeye basınca çalışır
+s|düğme3|--button3|METİN|üçüncü düğmenin yazısı
+s|düğme3-eylem|--button3-action|KOMUT|üçüncü düğmeye basınca çalışır
+s|simge|--icon|AD|durum çubuğundaki simge; adlar fonts.google.com/icons sayfasında, verilmezse event_note
+s|resim|--image-path|DOSYA|bildirimdeki resim, tam yol
+s|kanal|--channel|KİMLİK|bildirim kanalı (Android 8 ve üstü)
+s|grup|--group|AD|aynı gruptakiler birlikte durur
+s|ışık-rengi|--led-color|RRGGBB|bildirim ışığının rengi
+s|ışık-açık|--led-on|MS|ışığın yanık kaldığı süre; verilmezse 800
+s|ışık-kapalı|--led-off|MS|ışığın sönük kaldığı süre; verilmezse 800
+s|tür|--type|TÜR|bildirimin biçimi|normal=default medya=media
+s|medya-çal|--media-play|KOMUT|çal düğmesi (--tür medya ile)
+s|medya-duraklat|--media-pause|KOMUT|duraklat düğmesi
+s|medya-önceki|--media-previous|KOMUT|önceki düğmesi
+s|medya-sonraki|--media-next|KOMUT|sonraki düğmesi
+s|eylem-yardımı|--help-actions||eylemler için özgün İngilizce yardım
+o|ajan bildirim --başlık Yedek --içerik "Bitti" --ses|
+o|ajan bildirim --kimlik fener --başlık Fener --düğme1 Aç --düğme1-eylem "ajan fener aç" --düğme2 Kapat --düğme2-eylem "ajan fener kapat"|düğmeli bildirim
+o|ajan bildirim --kimlik not --başlık Not --düğme1 Yaz --düğme1-eylem 'echo $REPLY >> ~/notlar.txt'|düğme yazı ister, yazdığın $REPLY olur; tek tırnak şart
+n|Eylemler terminalin dışında çalışır, çıktılarını göremezsin. Göstermek için: "date \| ajan balon"
+n|Eylemlerde .profile okunmaz, PATH değişebilir. Uzun işleri çalıştırılabilir bir betiğe koyup tam yolunu ver.
+b|bildirimler, bildirim-sil, bildirim-kanalı
+
+@bildirimler||termux-notification-list|EKRAN VE BİLDİRİM|Ekrandaki bütün bildirimleri listeler
+k|
+c|packageName|bildirimi gönderen uygulama
+c|title, content|başlık ve yazı
+c|when|zamanı
+i|Bildirim erişimi. İlk kullanımda ayar ekranı açılır; Termux:API'ye izin verip komutu yeniden çalıştır.
+n|Bütün uygulamaların bildirimlerini gösterir; çıktıyı paylaşırken dikkat et.
+
+@bildirim-sil|bildirim-kaldır|termux-notification-remove|EKRAN VE BİLDİRİM|ajan ile gösterilen bildirimi kaldırır
+k|KİMLİK
+o|ajan bildirim-sil fener|--kimlik fener ile açılanı kaldırır
+
+@bildirim-kanalı|bildirim-kanal|termux-notification-channel|EKRAN VE BİLDİRİM|Bildirim kanalı açar, siler
+k|KİMLİK AD
+k|--sil KİMLİK
+a|Her kanalın sesi ve önemi Android ayarlarından ayrı ayarlanır. Aynı kimlikle yeniden açmak adını değiştirir; silinen kanalı aynı kimlikle açmak eski ayarlarını geri getirir.
+s|sil|-d|KİMLİK|kanalı siler
+o|ajan bildirim-kanalı yedek Yedekler|
+o|ajan bildirim --kanal yedek --başlık Bitti --içerik Tamam|
+n|Android 8 ve üstünde çalışır. AD tek sözcük olmalı; özgün komut boşluklu adı bölüyor.
+
+@sor|pencere iletişim|termux-dialog|EKRAN VE BİLDİRİM|Pencere açıp kullanıcıdan cevap alır
+k|[TÜR] [SEÇENEKLER]
+a|TÜR verilmezse metin sorulur.
+d|text|metin|yazı girişi; --ipucu --satırlar --sayısal --parola
+d|confirm|onay|evet ya da hayır; --ipucu
+d|radio|tek|düğmelerden birini seçtirir; --seçenekler zorunlu
+d|checkbox|çoklu|birden çok seçtirir; --seçenekler zorunlu
+d|spinner|açılır|açılır listeden seçtirir; --seçenekler zorunlu
+d|sheet|liste|alttan açılan listeden seçtirir; --seçenekler zorunlu
+d|counter|sayaç|artı ve eksiyle sayı seçtirir; --sınır
+d|date|tarih|tarih seçtirir; --biçim
+d|time|saat|saat seçtirir
+d|speech|konuşma|konuşmayı yazıya çevirir; --ipucu
+s|başlık|-t|METİN|pencerenin başlığı
+s|ipucu|-i|METİN|ipucu yazısı
+s|seçenekler|-v|A,B,C|seçenekler, virgülle
+s|satırlar|-m||çok satırlı yazı; --sayısal ile kullanılmaz
+s|sayısal|-n||yalnız sayı girişi
+s|parola|-p||yazılanı gizler
+s|sınır|-r|EN-AZ,EN-ÇOK,BAŞLANGIÇ|sayacın üç sayısı, virgülle
+s|biçim|-d|BİÇİM|tarihin yazılışı, örneğin dd.MM.yyyy
+s|türler|-l||türleri özgün İngilizce yardımla listeler
+c|text|cevap; onayda yes evet, no hayır
+c|index|seçilenin sırası, 0'dan başlar
+c|values|çoklu seçimde seçilenler
+c|code|basılan düğme; -2 vazgeçildi
+o|ajan sor --başlık "Adın ne?"|
+o|ajan sor onay --başlık Yedek --ipucu "Başlasın mı?"|
+o|ajan sor tek --başlık Renk --seçenekler "Mor,Mavi,Yeşil" \| jq -r .text|yalnız cevabı yazar
+o|ajan sor tarih --biçim dd.MM.yyyy|
+
+@pano|yapıştır|termux-clipboard-get|PANO VE PAYLAŞIM|Panodaki metni yazar
+k|
+o|ajan pano > not.txt|
+b|kopyala
+
+@kopyala|panoya|termux-clipboard-set|PANO VE PAYLAŞIM|Metni panoya koyar
+k|METİN
+k|KOMUT \| ajan kopyala
+o|ajan kopyala "Merhaba"|
+o|ajan kopyala < not.txt|dosyanın içeriğini kopyalar
+b|pano
+
+@paylaş||termux-share|PANO VE PAYLAŞIM|Dosya ya da metni başka uygulamaya verir
+k|[SEÇENEKLER] DOSYA
+k|KOMUT \| ajan paylaş --işlem gönder
+s|işlem|-a|NE|dosyayla ne yapılacağı; verilmezse aç|aç=view gönder=send düzenle=edit
+s|varsayılan|-d||uygulama sormaz, varsayılanla açar
+s|içerik-türü|-c|TÜR|MIME türü, örneğin image/png; verilmezse uzantıdan bulunur
+s|başlık|-t|SÖZCÜK|paylaşımın konusu; tek sözcük olmalı, özgün komut boşluğu bölüyor
+o|ajan paylaş --işlem gönder foto.jpg|WhatsApp, e-posta gibi uygulamalara gönderir
+o|ajan paylaş belge.pdf|görüntüleyici seçtirir
+o|date \| ajan paylaş --işlem gönder|metin paylaşır
+
+@indir||termux-download|PANO VE PAYLAŞIM|Android'in indirme yöneticisiyle dosya indirir
+k|[--başlık METİN] [--açıklama METİN] [--yer DOSYA] ADRES
+s|başlık|-t|METİN|bildirimde görünen başlık
+s|açıklama|-d|METİN|bildirimde görünen açıklama
+s|yer|-p|DOSYA|kaydedilecek dosyanın tam yolu
+o|ajan indir --başlık Kitap https://ornek.com/kitap.pdf|
+n|Komut hemen biter, indirme arkada sürer.
+
+@dosya-seç|dosya-al|termux-storage-get|PANO VE PAYLAŞIM|Dosya seçtirir, kopyasını Termux'a alır
+k|HEDEF
+o|ajan dosya-seç resim.jpg|seçtiğin dosya resim.jpg adıyla kaydedilir
+n|Komut hemen biter; dosya, sen seçince yazılır. HEDEF varsa üstüne yazılır.
+
+@medya-tara|galeriye-ekle|termux-media-scan|PANO VE PAYLAŞIM|Dosyaları galeri ve müzik listesine tanıtır
+k|[--alt] [--ayrıntı] DOSYA...
+s|alt|-r||klasörlerin içini de tarar
+s|ayrıntı|-v||ayrıntı yazar
+o|ajan medya-tara --alt ~/storage/pictures|yeni resimler galeride görünür
+
+@müzik|çalar|termux-media-player|SES VE KAMERA|Ses dosyası çalar
+k|çal [DOSYA]
+k|duraklat
+k|dur
+k|bilgi
+d|play|çal|dosyayı çalar; dosyasız verilirse duraklatılanı sürdürür
+d|pause|duraklat|duraklatır
+d|stop|dur|bitirir
+d|info|bilgi|çalan parçayı ve süresini gösterir
+d|help|yardım|özgün İngilizce yardım
+o|ajan müzik çal ezgi.mp3|arkada çalar
+o|ajan müzik duraklat|
+n|Bir seferde tek dosya çalınır.
+
+@kayıt|kaydet mikrofon|termux-microphone-record|SES VE KAMERA|Mikrofondan ses kaydeder
+k|--başlat
+k|[--dosya DOSYA] [--süre SANİYE] [SEÇENEKLER]
+k|--bilgi
+k|--bitir
+s|başlat|-d||bütün ayarlar varsayılan, kaydı başlatır
+s|dosya|-f|DOSYA|kaydın dosyası; aynı adda dosya varsa kayıt başlamaz
+s|süre|-l|SANİYE|en uzun süre; 0 sınırsız, verilmezse 15 dakika
+s|kodlama|-e|TÜR|aac, amr_wb, amr_nb ya da opus; verilmezse aac
+s|bithızı|-b|KBPS|bit hızı
+s|örnekleme|-r|HZ|örnekleme hızı
+s|kanal|-c|SAYI|1 tek kanal, 2 stereo
+s|bilgi|-i||süren kaydı gösterir; tek başına kullanılır
+s|bitir|-q||kaydı bitirir; tek başına kullanılır
+o|ajan kayıt --dosya ders.m4a --süre 0|sınırsız kayıt
+o|ajan kayıt --bitir|
+i|Mikrofon. Dosya verilmezse ortak depolamanın köküne yazılır; orası için depolama izni de gerekir.
+n|Kayıt arkada sürer; --bitir demeyi unutma. Başkalarını kaydetmeden önce izin al.
+
+@konuş|seslendir oku|termux-tts-speak|SES VE KAMERA|Yazıyı sesli okur
+k|[SEÇENEKLER] METİN
+k|KOMUT \| ajan konuş
+s|dil|-l|DİL|dil kodu: tr, en, de; motor desteklemeyebilir|türkçe=tr ingilizce=en almanca=de fransızca=fr arapça=ar
+s|hız|-r|SAYI|1.0 olağan, 0.5 yarı hız, 2.0 iki kat
+s|perde|-p|SAYI|1.0 olağan, küçüğü kalın, büyüğü ince ses
+s|kanal|-s|KANAL|sesin çıkacağı kanal; verilmezse bildirim|müzik=MUSIC bildirim=NOTIFICATION alarm=ALARM zil=RING sistem=SYSTEM arama=VOICE_CALL
+s|motor|-e|AD|konuşma motoru (ajan ses-motorları)
+s|bölge|-n|BÖLGE|dilin bölgesi, örneğin TR
+s|değişke|-v|AD|dilin değişkesi
+o|ajan konuş --dil türkçe "Kahve hazır"|
+o|ajan konuş --kanal müzik --hız 1.2 < metin.txt|
+n|Ses duyulmuyorsa --kanal müzik dene; bildirim sesi kapalı olabilir.
+b|ses-motorları
+
+@ses-motorları|motorlar|termux-tts-engines|SES VE KAMERA|Yüklü konuşma motorlarını listeler
+k|
+c|name|ajan konuş --motor için ad
+c|default|telefonun varsayılanı mı
+
+@dinle|yazıya-çevir|termux-speech-to-text|SES VE KAMERA|Konuşmayı yazıya çevirir (İngilizce)
+k|[--anlık]
+s|anlık|-p||konuşurken ara sonuçları da yazar
+o|ajan dinle|
+i|Mikrofon.
+n|Termux:API bu komutta dili İngilizceye sabitliyor. Türkçe için: ajan sor konuşma (telefonun kendi dilini kullanır).
+
+@foto|fotoğraf|termux-camera-photo|SES VE KAMERA|Fotoğraf çeker
+k|[--kamera NO] DOSYA
+s|kamera|-c|NO|kamera numarası (ajan kamera); verilmezse 0
+o|ajan foto resim.jpg|
+o|ajan foto --kamera 1 yuz.jpg|1 çoğu telefonda ön kameradır
+i|Kamera.
+n|JPEG kaydeder. DOSYA varsa üstüne yazılır; yolunda boşluk olmamalı.
+b|kamera
+
+@kamera|kameralar|termux-camera-info|SES VE KAMERA|Kameraların bilgisini verir
+k|
+c|id|kamera numarası
+c|facing|front ön, back arka
+c|jpeg_output_sizes|çekebildiği boyutlar
+b|foto
+
+@telefonla|telefon-et|termux-telephony-call|TELEFON|Numarayı arar
+k|NUMARA
+o|ajan telefonla 05551112233|
+i|Telefon.
+n|Onay sormaz, hemen arar.
+
+@aramalar|arama-geçmişi|termux-call-log|TELEFON|Arama geçmişini listeler
+k|[--sayı N] [--atla N]
+s|sayı|-l|N|kaç arama; verilmezse 10
+s|atla|-o|N|baştan kaç arama atlanacak
+c|name, phone_number|kim; UNKNOWN_CALLER rehberde yok
+c|type|INCOMING gelen, OUTGOING giden, MISSED cevapsız, REJECTED reddedilen, BLOCKED engellenen
+c|date, duration|zamanı ve süresi
+o|ajan aramalar --sayı 20|
+i|Arama kaydı.
+
+@rehber|kişiler|termux-contact-list|TELEFON|Rehberdeki kişileri listeler
+k|
+c|name, number|ad ve numara
+o|ajan rehber \| jq -r '.[] \| .name + ": " + .number'|düz liste
+i|Kişiler.
+
+@sms|mesajlar|termux-sms-list|TELEFON|SMS'leri listeler
+k|[--sayı N] [--kimden NUMARA] [--tür TÜR] [SEÇENEKLER]
+a|Son mesajları yazar, en yenisi en alttadır.
+s|sayı|-l,--message-limit|N|kaç mesaj; verilmezse 10
+s|atla|-o,--message-offset|N|kaç mesaj atlanacak
+s|kimden|-f,--message-address|NUMARA|yalnız bu numaranın mesajları
+s|tür|-t,--message-type|TÜR|mesaj türü; verilmezse hepsi|hepsi=all gelen=inbox giden=sent taslak=draft gidecek=outbox başarısız=failed kuyrukta=queued
+s|konuşmalar|-c,--conversation-list||mesaj yerine konuşmaları listeler, her birinden bir mesaj
+s|yeni-üstte|--message-return-no-order-reverse||en yeni mesaj en üstte
+s|süz|--message-selection=|KOŞUL|SQL koşulu, örneğin "body LIKE '%kod%'"
+s|sırala|--message-sort-order=|SIRA|SQL sıralaması; verilmezse date DESC
+s|konuşma-sayısı|--conversation-limit=|N|kaç konuşma
+s|konuşma-atla|--conversation-offset=|N|kaç konuşma atlanacak
+s|konuşma-çok|--conversation-return-multiple-messages||her konuşmadan birden çok mesaj
+s|konuşma-iç-içe|--conversation-return-nested-view||mesajları konuşmanın altında toplar
+s|konuşma-yeni-üstte|--conversation-return-no-order-reverse||en yeni konuşma en üstte
+s|konuşma-süz|--conversation-selection=|KOŞUL|konuşmalar için SQL koşulu
+s|konuşma-sırala|--conversation-sort-order=|SIRA|konuşmalar için SQL sıralaması
+c|sender|gönderenin rehberdeki adı
+c|number|numara
+c|received|zamanı
+c|body|mesajın yazısı
+c|read|okundu mu
+o|ajan sms --sayı 1 --tür gelen|son gelen mesaj
+o|ajan sms --konuşmalar|
+i|SMS ve kişiler.
+b|sms-gönder
+
+@sms-gönder|mesaj-gönder|termux-sms-send|TELEFON|SMS gönderir
+k|--kime NUMARA[,NUMARA] [--hat NO] METİN
+k|KOMUT \| ajan sms-gönder --kime NUMARA
+s|kime|-n|NUMARA|alıcı; birden çoksa virgülle, boşluksuz
+s|hat|-s|NO|SIM yuvası; ilk yuva 0. Yanlış numarada uyarmadan göndermez
+o|ajan sms-gönder --kime 05551112233 "Yoldayım"|
+i|SMS ve telefon.
+n|Onay sormaz, hemen gönderir. Ücretini operatörün tarifesi belirler.
+
+@hat|sim|termux-telephony-deviceinfo|TELEFON|SIM ve operatör bilgisini verir
+k|
+c|network_operator_name|bağlı olunan operatör
+c|network_type|ağ türü
+c|sim_operator_name|SIM kartın operatörü
+c|sim_state|SIM kartın durumu
+c|network_roaming|dolaşımda mı
+i|Telefon.
+
+@hücre|baz|termux-telephony-cellinfo|TELEFON|Çevredeki baz istasyonlarını gösterir
+k|
+c|type|gsm 2G, wcdma 3G, lte 4G, nr 5G
+c|registered|telefon buna bağlı mı
+c|dbm|sinyal gücü; 0'a yakın olan güçlüdür
+i|Konum.
+
+@wifi||termux-wifi-connectioninfo|AĞ VE KONUM|Bağlı Wi-Fi ağının bilgisini verir
+k|
+c|ssid|ağın adı
+c|ip|telefonun ağdaki adresi
+c|rssi|sinyal gücü (dBm); 0'a yakın olan güçlüdür
+c|link_speed_mbps|bağlantı hızı
+c|frequency_mhz|2400'ler 2,4 GHz, 5000'ler 5 GHz
+o|ajan wifi \| jq -r .ip|yalnız IP adresi
+b|wifi-ağlar, wifi-güç
+
+@wifi-ağlar|wifi-tara|termux-wifi-scaninfo|AĞ VE KONUM|Son taramada görülen Wi-Fi ağlarını listeler
+k|
+c|ssid, bssid|ağın adı ve aygıt adresi
+c|rssi|sinyal gücü (dBm)
+c|capabilities|güvenlik türü
+o|ajan wifi-ağlar \| jq -r '.[].ssid'|yalnız adlar
+i|Konum. Telefonun konumu da açık olmalı.
+
+@wifi-güç|wifi-anahtar|termux-wifi-enable|AĞ VE KONUM|Wi-Fi'ı açar, kapatır
+k|aç
+k|kapat
+d|true|aç|Wi-Fi'ı açar
+d|false|kapat|Wi-Fi'ı kapatır
+o|ajan wifi-güç kapat|
+
+@konum|neredeyim|termux-location|AĞ VE KONUM|Telefonun konumunu verir
+k|[--kaynak KAYNAK] [--istek TÜR]
+s|kaynak|-p|KAYNAK|konumun nereden alınacağı; verilmezse gps|gps=gps ağ=network pasif=passive
+s|istek|-r|TÜR|bir kez, son bilinen ya da sürekli; verilmezse bir|bir=once son=last sürekli=updates
+c|latitude, longitude|enlem ve boylam
+c|accuracy|yanılma payı (metre)
+c|altitude, speed|yükseklik (metre) ve hız (m/s)
+o|ajan konum --kaynak ağ|kapalı yerde genelde daha hızlı
+o|ajan konum --istek son|beklemeden son bilinen konum
+i|Konum. Android 11 ve üstünde "Her zaman izin ver" seçilmeli: Ayarlar, Uygulamalar, Termux:API, İzinler, Konum.
+n|GPS kapalı yerde uzun sürebilir ya da sonuç vermeyebilir.
+
+@klasör-izni|klasör-ekle|termux-saf-managedir|KLASÖR ERİŞİMİ (SAF)|Klasör seçtirip erişim izni alır
+k|
+a|SAF, Android'in klasör erişim yoludur; SD karttaki klasörler için de kullanılır. Buradaki bütün komutlar dosya yolu değil, content:// ile başlayan URI kullanır. Önce bununla izin ver.
+o|ajan klasör-izni|seçtiğin klasörün URI'sini yazar; vazgeçersen boş döner
+b|klasörler, klasör-listele, belge-oku
+
+@klasörler||termux-saf-dirs|KLASÖR ERİŞİMİ (SAF)|İzin verilmiş klasörleri listeler
+k|
+c|name, uri|klasörün adı ve URI'si
+
+@klasör-listele||termux-saf-ls|KLASÖR ERİŞİMİ (SAF)|Klasörün içindekileri listeler
+k|KLASÖR-URI
+c|name, uri|ad ve URI
+c|type|tür; vnd.android.document/directory klasördür
+c|length|dosyanın boyutu (bayt)
+
+@klasör-oluştur||termux-saf-mkdir|KLASÖR ERİŞİMİ (SAF)|Klasör oluşturur
+k|KLASÖR-URI AD
+
+@belge-oluştur||termux-saf-create|KLASÖR ERİŞİMİ (SAF)|Boş dosya oluşturur, URI'sini yazar
+k|[--tür MIME] KLASÖR-URI AD
+s|tür|-t|MIME|dosya türü, örneğin text/plain
+o|u=$(ajan belge-oluştur --tür text/plain "$klasor" not.txt); date \| ajan belge-yaz "$u"|oluşturup içine yazar
+n|Aynı adda dosya varsa Android adı değiştirebilir; gerçek adı belge-bilgi gösterir.
+
+@belge-oku||termux-saf-read|KLASÖR ERİŞİMİ (SAF)|Dosyanın içeriğini yazar
+k|URI
+o|ajan belge-oku "$u" > kopya.txt|
+
+@belge-yaz||termux-saf-write|KLASÖR ERİŞİMİ (SAF)|Girdiyi var olan dosyaya yazar
+k|URI < DOSYA
+n|Eski içerik silinir. Yeni dosya için önce belge-oluştur.
+
+@belge-bilgi||termux-saf-stat|KLASÖR ERİŞİMİ (SAF)|Dosya ya da klasörün bilgisini verir
+k|URI
+
+@belge-sil||termux-saf-rm|KLASÖR ERİŞİMİ (SAF)|Dosya ya da klasörü siler
+k|URI
+n|Onay sormaz. Çıkış kodu: 0 silindi, 1 silinemedi, 2 başka hata.
+
+@zamanla|görev|termux-job-scheduler|OTOMASYON VE GÜVENLİK|Betiği belirli aralıklarla çalıştırır
+k|--betik DOSYA [--no N] [--aralık MS] [KOŞULLAR]
+k|--bekleyenler
+k|--iptal --no N
+k|--hepsini-iptal
+s|betik|--script,-s|DOSYA|çalışacak betiğin tam yolu; çalıştırma izni olmalı (chmod +x)
+s|no|--job-id|N|işin numarası; verilmezse 0. Aynı numara öncekinin yerine geçer
+s|aralık|--period-ms|MS|kaç milisaniyede bir; verilmezse bir kez. Android 7 ve üstünde en az 900000 (15 dakika)
+s|ağ|--network|TÜR|hangi bağlantı varken çalışacağı; verilmezse herhangi|herhangi=any sınırsız=unmetered mobil=cellular dolaşımsız=not_roaming gerekmez=none
+s|şarjda|--charging|EVET/HAYIR|yalnız şarjdayken; verilmezse hayır|evet=true hayır=false
+s|pil-yeterli|--battery-not-low|EVET/HAYIR|pil azken çalışmasın; verilmezse evet|evet=true hayır=false
+s|yer-yeterli|--storage-not-low|EVET/HAYIR|depolama azken çalışmasın; verilmezse hayır|evet=true hayır=false
+s|kalıcı|--persisted|EVET/HAYIR|telefon yeniden başlayınca da sürsün; verilmezse hayır|evet=true hayır=false
+s|bekleyenler|--pending,-p||bekleyen işleri listeler
+s|iptal|--cancel||--no ile verilen işi iptal eder
+s|hepsini-iptal|--cancel-all||bütün işleri iptal eder
+s|içerik-uri|--trigger-content-uri|URI|özgün komutta var; incelenen uygulama sürümü kullanmıyor
+s|içerik-bayrağı|--trigger-content-flag|N|özgün komutta var; incelenen uygulama sürümü kullanmıyor
+o|ajan zamanla --betik ~/yedek.sh --no 1 --aralık 3600000 --şarjda evet|saatte bir, şarjdayken
+o|ajan zamanla --iptal --no 1|
+n|Saat kesin değildir; Android pili korumak için işi geciktirebilir.
+n|İnternet yokken de çalışsın istiyorsan --ağ gerekmez ver.
+
+@anahtar|kasa|termux-keystore|OTOMASYON VE GÜVENLİK|Android anahtar deposunda anahtar üretir, imzalar
+k|listele [--ayrıntı]
+k|üret AD [--tür RSA/EC] [--boyut N] [--geçerlilik SANİYE]
+k|imzala AD ALGORİTMA < DOSYA > İMZA
+k|doğrula AD ALGORİTMA İMZA < DOSYA
+k|sil AD
+d|list|listele|anahtarları listeler
+d|generate|üret|yeni anahtar üretir
+d|sign|imzala|girdiyi imzalar, imzayı çıktıya verir
+d|verify|doğrula|imzanın tutup tutmadığını yazar
+d|delete|sil|anahtarı kalıcı siler
+s|ayrıntı|-d||listelerken anahtarın ayrıntıları
+s|tür|-a|TÜR|RSA ya da EC; verilmezse RSA|rsa=RSA ec=EC
+s|boyut|-s|N|RSA: 2048, 3072, 4096. EC: 256, 384, 521
+s|geçerlilik|-u|SANİYE|anahtar yalnız kilit açıldıktan sonra bu kadar süre kullanılabilir
+o|ajan anahtar üret imzam --tür EC|
+o|ajan anahtar imzala imzam SHA256withECDSA < belge > belge.imza|
+o|ajan anahtar doğrula imzam SHA256withECDSA belge.imza < belge|
+n|Anahtar depodan dışarı çıkarılamaz; silinen anahtar geri gelmez.
+
+@servis-aç|servis-başlat|termux-api-start|OTOMASYON VE GÜVENLİK|Termux:API'yi arkada açık tutar
+k|
+a|Android'in uygulamayı kapatması yüzünden komutlar geç cevap veriyorsa kullan.
+b|servis-kapat
+
+@servis-kapat|servis-durdur|termux-api-stop|OTOMASYON VE GÜVENLİK|Arkada açık tutmayı bitirir
+k|

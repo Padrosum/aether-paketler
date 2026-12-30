@@ -1,0 +1,18 @@
+pkgname=ajan
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Termux:API komutlarının Türkçesi ve kılavuzu"
+arch=(any)
+license=('GPL-3.0-or-later')
+depends=(bash coreutils less termux-api)
+source=(ajan.sh komutlar.txt tamamla.fish)
+sha256sums=(79301114fce02cc9d82c935e5366d473b3795f59ef985f5f92d7c0c949d138b1
+            010f91a105484264f1df57ea27e3d81300336d8747c72e0efb3d0ce58681f05e
+            8501f207e6ad14ccb887b8a028c4ecd98830a747ad42a0ad43c27b37db8c4cfb)
+
+package() {
+  install -Dm755 ajan.sh "$pkgdir$PREFIX/bin/ajan"
+  sed -i "1s|.*|#!$PREFIX/bin/bash|" "$pkgdir$PREFIX/bin/ajan"
+  install -Dm644 komutlar.txt "$pkgdir$PREFIX/share/ajan/komutlar.txt"
+  install -Dm644 tamamla.fish "$pkgdir$PREFIX/share/fish/vendor_completions.d/ajan.fish"
+}
