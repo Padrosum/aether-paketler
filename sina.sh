@@ -14,7 +14,7 @@ if [ "${1-}" != ic ]; then
     [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
   fi
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap ajan
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap ajan izle
   declare -A is
   for g; do
     i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap,ajan} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap,ajan,izle} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -211,6 +211,47 @@ t "mehtap yabancı dosyaya dokunmaz" 1 "dokunulmadı" command mehtap ac
 t "mehtap kapat da dokunmaz" 1 "dokunulmadı" command mehtap kapat
 }
 
+izle() {
+depo_kur || return
+t "izle kurulur" 0 "" ae -S izle --noconfirm
+t "izle bir kez yazar" 0 "Bellek.*GB|Bellek.*MB" command izle --bir
+t "izle süreçleri görür" 0 "izle \(ruby\)" command izle --bir
+t "izle renk sızdırmaz" 0 "!$(printf '\033')" command izle --bir
+t "izle bilinmeyen seçenek" 2 "canlı izler" command izle --yok
+# Android gibi: yük, açık kalma ve çekirdek bilgisi okunamaz
+mkdir -p proc/7 sys; printf 'MemTotal: 8000000 kB\nMemAvailable: 6000000 kB\n' >proc/meminfo; echo gizli >proc/7/stat; chmod 0 proc/7
+t "okunamayan bilgi hata olmaz" 0 "Bellek.*1.9 GB / 7.6 GB" env IZLE_PROC=proc IZLE_SYS=sys izle --bir
+# Canlı ekran: seç, sırala, kapat, çık
+apt-get update -qq; apt-get install -y -qq python >/dev/null 2>&1
+cat >canli.py <<'P'
+import fcntl, os, pty, struct, subprocess, sys, termios, threading, time
+k = subprocess.Popen(["sleep", "4321"]); p, f = pty.fork()
+if p == 0:
+    fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 45, 0, 0)); os.execvp("izle", ["izle"])
+o = []
+def oku():
+    try:
+        while True: o.append(os.read(f, 65536))
+    except OSError: pass
+threading.Thread(target=oku, daemon=True).start(); time.sleep(3)
+for _ in range(40):
+    son = b"".join(o).split(b"\x1b[H")[-1].decode(errors="replace").split("\r\n")
+    s = [i for i, x in enumerate(son) if "sleep" in x and "4321" not in x]
+    if s: break
+    time.sleep(.2)
+os.write(f, b"\x1b[<0;5;%dM" % (s[0] + 1)); time.sleep(.3); os.write(f, b"x"); time.sleep(.3)
+print("onaysiz", k.poll()); os.write(f, b"x")
+try: print("sinyal", k.wait(5))
+except subprocess.TimeoutExpired: print("yasiyor"); k.kill()
+os.write(f, b"q"); print("cikis", os.waitstatus_to_exitcode(os.waitpid(p, 0)[1])); time.sleep(.3)
+print("imlec", b"\x1b[?25h" in b"".join(o)[-40:])
+P
+python canli.py >canli.txt 2>&1
+t "ilk x yalnız sorar" 0 "onaysiz None" cat canli.txt
+t "ikinci x kapatır" 0 "sinyal -15" cat canli.txt
+t "q temiz çıkar" 0 "cikis 0" cat canli.txt
+t "imleç geri gelir" 0 "imlec True" cat canli.txt
+}
 ajan() { # Termux:API uygulaması taklit edilir; termux-* betikleri gerçektir
 depo_kur || return
 t "ajan kurulur" 0 "" ae -S ajan --noconfirm
@@ -296,5 +337,5 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
-case $2 in kendi|ruby|betikler|izci|mehtap|ajan) umask 077 ;; esac   # bazı telefonlardaki gibi
+case $2 in kendi|ruby|betikler|izci|mehtap|ajan|izle) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]

@@ -1,0 +1,14 @@
+pkgname=izle
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Sistem izleyici: bellek, depolama, çekirdek hızı, pil, Termux süreçleri'
+arch=(any)
+license=('GPL-3.0-or-later')
+depends=(coreutils ruby)
+source=(izle.rb)
+sha256sums=(0a2c81333ade811c63fc11e27a9182d13126073ef7bdf2c54be7878b1170b38f)
+
+package() {
+  install -Dm755 izle.rb "$pkgdir$PREFIX/bin/izle"
+  sed -i "1s|.*|#!$PREFIX/bin/ruby|" "$pkgdir$PREFIX/bin/izle"
+}
