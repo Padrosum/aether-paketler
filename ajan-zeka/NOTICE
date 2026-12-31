@@ -1,0 +1,12 @@
+ajan-zeka modeli (padros-termux-v2.cact), Apache License 2.0
+
+Cactus Compute'un Needle 3 modelinden türetilmiştir:
+https://huggingface.co/Cactus-Compute/needle3 (Apache-2.0)
+Değişiklik: Padrosum, Türkçe Termux komutları için LoRA ile ince ayar yaptı,
+ağırlıkları birleştirip yeniden niceledi (31 Aralık 2026).
+
+cactus: Cactus Compute'un motoru, değiştirilmedi.
+https://github.com/cactus-compute/cactus (Apache-2.0)
+
+Bu proje Cactus Compute'un ürünü değildir, onunla bağı yoktur.
+zeka.py ayrıca GPL-3.0-or-later altındadır.
