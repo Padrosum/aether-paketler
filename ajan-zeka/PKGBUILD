@@ -1,13 +1,13 @@
 pkgname=ajan-zeka
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="ajan cümle anlar: telefonda çalışan Padros Needle modeli"
 arch=(aarch64)
 license=('GPL-3.0-or-later' 'Apache-2.0')
 depends=('ajan (>= 0.2.0)' python)
-_yer=https://github.com/Padrosum/aether-paketler/releases/download/ajan-zeka-$pkgver
+_yer=https://github.com/Padrosum/aether-paketler/releases/download/ajan-zeka-0.1.0   # model değişmedikçe sabit
 source=(zeka.py araclar.json LICENSE-APACHE NOTICE "cactus::$_yer/cactus-aarch64" "model.cact::$_yer/padros-termux-v2.cact")
-sha256sums=(20ed2c00e252c924fa4b8219c0280ae5ff53d58e02a77e49ebc6114c243818bb
+sha256sums=(d0a509cb4cedfd0a03e2a36081ef83d44d1aed6269dfc32b17da00077b01f1fb
             641d5da15290bdfff7243f2079bd578d7c43414b7149439c1dcafa409011ae28
             cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
             e79cef5befb53334f996c08d1904836ddb573c0b2fe65ce8d0193f2ff8c75354

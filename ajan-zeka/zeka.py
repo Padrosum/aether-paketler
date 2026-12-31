@@ -12,7 +12,7 @@ bir şeyi değiştiren komut onaysız çalışmaz.
 """
 import json, os, re, shlex, subprocess, sys, tempfile
 
-SURUM = "0.1.0"
+SURUM = "0.1.1"
 VERI = os.environ.get("AJAN_ZEKA_VERI") or os.path.join(os.environ.get("PREFIX", "/usr"), "share/ajan-zeka")
 MOTOR = os.environ.get("AJAN_ZEKA_MOTOR") or os.path.join(VERI, "cactus")
 
@@ -243,8 +243,28 @@ def komut(ad, a):
     return None
 
 
+def kopru(cumle):
+    """'… bilgisayara gönder' cümleleri. Model köprüyü bilmez; bunlar kuralla çözülür."""
+    k = sade(cumle)
+    if not re.search(r"\bbilgisayar(?:a|im[ae])\b|\bpc'?y?e\b", k) or not re.search(r"\b(?:gonder|yolla|aktar|at|atar|kopyala)", k):
+        return None
+    if re.search(r"\bpano", k):
+        return ["kopru", "pano"], "", True
+    metin = re.findall(r"(?:(?<=\s)|^)['\"“‘]([^\"“”‘]+?)['\"”’](?=\s|$)", cumle)
+    if len(metin) == 1 and not os.path.exists(os.path.expanduser(metin[0])):
+        return ["kopru", "bildir" if "bildirim" in k else "pano", "--", metin[0]], "", True
+    dosya = metin or re.findall(r"(?<!\S)[\w~./][\w~./+-]*\.\w{1,8}(?=['’\s]|$)", cumle)
+    if len(dosya) != 1:
+        return None
+    yol = os.path.expanduser(dosya[0])
+    indir = os.path.join(os.path.expanduser("~/storage/downloads"), dosya[0])
+    return ["kopru", "gonder", "--", indir if not os.path.exists(yol) and os.path.exists(indir) else yol], "", True
+
+
 def coz(cumle, sor=sor_model):
     """Cümleyi komuta çevirir: (argümanlar, biçim, onay) ya da None."""
+    if re.search(r"bilgisayar|\bpc\b", sade(cumle)) and (k := kopru(cumle)):
+        return k
     with open(os.path.join(VERI, "araclar.json"), encoding="utf-8") as f:
         araclar = {a["name"]: {k: a[k] for k in ("name", "description", "parameters")} for a in json.load(f)}
     tutan = konular(cumle)

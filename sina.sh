@@ -331,6 +331,12 @@ t "uydurma paket kurulmaz" 1 "çeviremedim" command ajan --göster bana bunu kur
 yanit '{"name":"sms_arama","arguments":{"islem":"ara","numara":"05550000000"}}'
 t "uydurma numara aranmaz" 1 "çeviremedim" command ajan bana mesaj atanı ara
 echo bozuk >yanit; t "bozuk yanıt" 1 "model çalışmadı" command ajan feneri aç
+>motor.txt; echo x >foto.jpg
+t "köprüye dosya" 0 "^kopru gonder -- foto.jpg$" command ajan --göster "foto.jpg'i bilgisayara gönder"
+t "köprüye pano" 0 "^kopru pano$" command ajan --göster panomu bilgisayara gönder
+t "köprüye metin" 0 "^kopru pano -- 'geç kaldım'$" command ajan --göster "'geç kaldım' yazısını bilgisayarıma gönder"
+t "köprü sorusu komut olmaz" 1 "çeviremedim" command ajan --göster hangi bilgisayara para vereyim
+t "köprü modele sorulmaz" 0 "" test ! -s motor.txt
 rm sahte-motor; t "motor yoksa" 1 "model çalışmadı" command ajan feneri aç
 }
 

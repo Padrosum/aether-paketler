@@ -1,0 +1,19 @@
+pkgname=kopru
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='Telefon ile bilgisayar arasında şifreli dosya, pano ve bildirim köprüsü'
+arch=(aarch64 x86_64)
+url=https://github.com/Padrosum/kopru
+license=('GPL-3.0-or-later')
+depends=(termux-api)
+source=("kopru::$url/releases/download/v$pkgver/kopru-android-$CARCH" tamamla.fish)
+case $CARCH in
+  aarch64) sha256sums=(cb3f1ea9b9c329fd46bfe44cbd5455fbda906f44c7d8f8f3a19be3f0e3a63717) ;;
+  x86_64) sha256sums=(e4c412d6d2f9f69348031c2d3f9134f48bdf73e6aabdb5603db8f6b73c2c551a) ;;
+esac
+sha256sums+=(f903afa3a0325ad9804b2852204a1a1fbd1564679599df41ce22cf3d9d34c136)
+
+package() {
+  install -Dm755 kopru "$pkgdir$PREFIX/bin/kopru"
+  install -Dm644 tamamla.fish "$pkgdir$PREFIX/share/fish/vendor_completions.d/kopru.fish"
+}
