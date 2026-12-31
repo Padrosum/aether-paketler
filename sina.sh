@@ -14,7 +14,7 @@ if [ "${1-}" != ic ]; then
     [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
   fi
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap ajan izle
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap ajan izle zeka
   declare -A is
   for g; do
     i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap,ajan,izle} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap,ajan,izle,ajan-zeka} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -295,6 +295,45 @@ printf '#!%s\necho "{\\"percentage\\": 80}"\n' $PREFIX/bin/bash >$PREFIX/libexec
 t "ajan kontrol uygulama varsa" 0 "çalışıyor" command ajan kontrol
 }
 
+zeka() { # ARM'de gerçek paket ve model; x86'da motor taklit edilir
+local z=$PREFIX/share/ajan-zeka
+depo_kur || return
+t "ajan kurulur" 0 "" ae -S ajan --noconfirm
+t "zeka yokken yolunu gösterir" 1 "ae -S ajan-zeka" command ajan feneri aç
+if [ "$(uname -m)" = aarch64 ]; then
+  t "ajan-zeka kurulur" 0 "" ae -S ajan-zeka --noconfirm
+  t "gerçek model feneri açar" 0 "^ajan fener 'aç'$" command ajan --göster feneri aç
+  t "gerçek model pili okur" 0 "^ajan pil$" command ajan --göster "pil kaç kaldı"
+else
+  apt-get install -y -qq python >/dev/null 2>&1
+  mkdir -p $z; cp /kaynak/ajan-zeka/araclar.json $z
+  sed "1s|.*|#!$PREFIX/bin/python3|" /kaynak/ajan-zeka/zeka.py >$PREFIX/bin/ajan-zeka; chmod 755 $PREFIX/bin/ajan-zeka
+fi
+# Buradan sonrası modelin ne dediğine bağlı olmasın diye taklit motorla.
+printf '#!%s\necho "$*" >>~/motor.txt; cat ~/yanit\n' $PREFIX/bin/bash >sahte-motor; chmod 755 sahte-motor; export AJAN_ZEKA_MOTOR=~/sahte-motor
+yanit() { printf '{"function_calls":[%s]}' "$1" >~/yanit; }
+printf '#!%s\nprintf "[%%s]" "$@"; echo\n' $PREFIX/bin/bash >sahte; chmod 755 sahte; cp sahte $PREFIX/libexec/termux-api
+yanit '{"name":"fener","arguments":{"durum":"ac"}}'
+t "zararsız komut çalışır" 0 "\[Torch\].*\[true\]" command ajan feneri aç
+t "ters fiil düzeltilir" 0 "\[Torch\].*\[false\]" command ajan feneri kapat
+t "tek sözcük modele gitmez" 1 "bir komut yok" command ajan olmaz
+t "kapsam dışı reddedilir" 1 "çeviremedim" command ajan pilav tarifi ver
+t "kapsam dışı cümle modele gitmez" 1 "" grep pilav motor.txt
+yanit '{"name":"wifi","arguments":{"islem":"kapat"}}'
+printf '#!%s\npython3 - "$1" <<P\nimport os,pty,sys\np,f=pty.fork()\nif p==0: os.execvp("ajan",["ajan","kablosuz ağı kapat"])\no=b""\nwhile b"[e/H]" not in o: o+=os.read(f,999)\nos.write(f,(sys.argv[1]+chr(10)).encode())\ntry:\n    while True: o+=os.read(f,999)\nexcept OSError: pass\nprint(o.decode())\nP\n' $PREFIX/bin/bash >onay; chmod 755 onay
+t "onaysız kapatmaz" 0 "Çalıştırılmadı" ./onay h
+t "onayla kapatır" 0 "\[false\]" ./onay e
+t "ekran yoksa çalıştırmaz" 1 "onay soracak ekran yok" setsid -w ajan "kablosuz ağı kapat"
+yanit '{"name":"ae_paket","arguments":{"islem":"kur","paket":"baska"}}'
+t "paket adını cümleden alır" 0 "^ae -S htop$" command ajan --göster htop kur
+yanit '{"name":"ae_paket","arguments":{"islem":"kur","paket":"x; rm -rf ~"}}'
+t "uydurma paket kurulmaz" 1 "çeviremedim" command ajan --göster bana bunu kur
+yanit '{"name":"sms_arama","arguments":{"islem":"ara","numara":"05550000000"}}'
+t "uydurma numara aranmaz" 1 "çeviremedim" command ajan bana mesaj atanı ara
+echo bozuk >yanit; t "bozuk yanıt" 1 "model çalışmadı" command ajan feneri aç
+rm sahte-motor; t "motor yoksa" 1 "model çalışmadı" command ajan feneri aç
+}
+
 kendi() {
 depo_kur || return
 tarif alt 1.0; tarif ust 1.0 'depends=(alt) makedepends=(tree)'; gonder; ae -Sy >/dev/null 2>&1
@@ -337,5 +376,5 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
-case $2 in kendi|ruby|betikler|izci|mehtap|ajan|izle) umask 077 ;; esac   # bazı telefonlardaki gibi
+case $2 in kendi|ruby|betikler|izci|mehtap|ajan|izle|zeka) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]

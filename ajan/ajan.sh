@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 # ajan: Termux:API komutlarının Türkçesi ve kılavuzu. Bütün bilgi komutlar.txt içindedir.
-SURUM=0.1.0
+SURUM=0.2.0
 VERI=${AJAN_VERI:-${PREFIX:-/usr}/share/ajan/komutlar.txt}
 # Bildirim eylemleri gibi boş ortamlarda da Türkçe harfler tek karakter sayılsın.
 [[ ${LC_ALL:-${LC_CTYPE:-${LANG-}}} == *[Uu][Tt][Ff]* ]] || LC_ALL=C.UTF-8
@@ -112,10 +112,12 @@ kilavuz() {
   yaz 2 "ajan yardım [KOMUT]"
   yaz 2 "ajan kontrol"
   yaz 2 "ajan --göster KOMUT ..."
+  yaz 2 'ajan "feneri aç"'
   baslik AÇIKLAMA
   yaz 2 "ajan, termux- ile başlayan komutları Türkçe adla çalıştırır. Örneğin 'ajan fener aç', 'termux-torch on' demektir."
   yaz 2 "Türkçe harf şart değildir: parlaklık ve parlaklik aynıdır. Özgün kısa seçenekler (-t gibi) ve özgün komut adları da geçer."
   yaz 2 "Komutlar telefona Termux:API uygulaması üzerinden ulaşır. Uygulama yoksa komutlar cevap beklerken takılır; 'ajan kontrol' bunu dener."
+  yaz 2 "ajan-zeka paketi kuruluysa düz cümle de yazabilirsin. Cümle telefondan çıkmaz; yanılabildiği için komutu önce gösterir, bir şeyi değiştirecekse sorar."
   yaz 2 "Bir izin gerekiyorsa Android ilk kullanımda sorar. Sonradan: Ayarlar, Uygulamalar, Termux:API, İzinler."
   yaz 2 "Çıktıların çoğu JSON'dur ve alan adları İngilizcedir; ÇIKTI bölümleri anlamlarını verir. Tek alan almak için: ajan pil | jq .percentage (pkg install jq)"
   baslik "BU SAYFADA GEZİNME"
@@ -216,7 +218,14 @@ case $REPLY in
   --surum|--version) echo "ajan $SURUM"; exit ;;
   --adlar) while IFS='|' read -r ad _ _ _ ozet; do [[ $ad != @* ]] || printf '%s\t%s\n' "${ad#@}" "$ozet"; done <"$VERI"; exit ;;
 esac
-bul "$1" || hata "'$1' diye bir komut yok. Hepsi: ajan · Ara: ajan yardım SÖZCÜK"
+bul "$1" || {
+  # Komut değil de cümleyse (en az iki sözcük, seçeneksiz) telefondaki modele sorulur.
+  if [[ "$*" == *[![:space:]]' '[![:space:]]* && " $*" != *' -'* ]]; then
+    ! command -v ajan-zeka >/dev/null || exec ajan-zeka ${yalniz_goster:+--göster} "$*"
+    hata "'$1' diye bir komut yok. Cümle de anlasın istersen: ae -S ajan-zeka"
+  fi
+  hata "'$1' diye bir komut yok. Hepsi: ajan · Ara: ajan yardım SÖZCÜK"
+}
 shift
 cevir "$@"
 if [ -n "$yalniz_goster" ]; then

@@ -1,0 +1,20 @@
+pkgname=ajan-zeka
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="ajan cümle anlar: telefonda çalışan Padros Needle modeli"
+arch=(aarch64)
+license=('GPL-3.0-or-later' 'Apache-2.0')
+depends=('ajan (>= 0.2.0)' python)
+_yer=https://github.com/Padrosum/aether-paketler/releases/download/ajan-zeka-$pkgver
+source=(zeka.py araclar.json "cactus::$_yer/cactus-aarch64" "model.cact::$_yer/padros-termux-v2.cact")
+sha256sums=(20ed2c00e252c924fa4b8219c0280ae5ff53d58e02a77e49ebc6114c243818bb
+            641d5da15290bdfff7243f2079bd578d7c43414b7149439c1dcafa409011ae28
+            8df94ba378e0e96a1cbaf731df799d367867f7187c8c65e92116a9cc3dba3438
+            d4178ba1b58cc11d3807146777013ae1e842fc4b28fabbb68eea9cd1f06263fa)
+
+package() {
+  install -Dm755 zeka.py "$pkgdir$PREFIX/bin/ajan-zeka"
+  sed -i "1s|.*|#!$PREFIX/bin/python3|" "$pkgdir$PREFIX/bin/ajan-zeka"
+  install -Dm755 cactus "$pkgdir$PREFIX/share/ajan-zeka/cactus"
+  install -Dm644 -t "$pkgdir$PREFIX/share/ajan-zeka" araclar.json model.cact
+}
