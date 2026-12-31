@@ -29,6 +29,7 @@ F-Droid ya da GitHub Termux'u gerekir. `apt` yerine `pacman` kullanan Termux kur
 |---|---|
 | `ajan KOMUT` | [Termux:API](https://github.com/termux/termux-api) komutlarının Türkçesi: `ajan pil`, `ajan fener aç`, `ajan bildirim --başlık Selam`. `ajan yardım` bütün kılavuzu, `ajan yardım pil` tek komutu açar. Termux:API uygulaması gerekir; `ajan kontrol` dener |
 | `izci [HEDEF]` | Açık kaynak istihbaratı (OSINT): kullanıcı adı, alan adı, IP, e-posta, fotoğraf bilgisi, kısa link, site geçmişi, parola sızıntısı. exiftool, whois, dig ve [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) (CC BY-SA 4.0) kullanır. Aradığın şey ilgili servislere gider (RIPEstat, Shodan, crt.sh, Cert Spotter, Wayback, XposedOrNot, Gravatar, Have I Been Pwned) |
+| `hilal` | `gez` okuma tarayıcısı: sayfaları Tor üstünden açar, yalnız arm64 ([kaynak](https://github.com/Padrosum/hilal)) |
 | `mehtap ac` | Neovim için telefon teması: dokunmatik çubuk, dar ekrana uyan başlık, üç görünüm (gece, siyah, güneş). `mehtap DOSYA` ayarına dokunmadan dener, `mehtap kapat` kapatır |
 | `paylas DOSYA...` | Dosya ya da klasörü aynı Wi-Fi'daki cihazlara QR kodla açar. 30 dakika sonra ya da Ctrl+C ile kapanır. Şifresiz HTTP kullanır; güvenmediğin ağda gizli dosya paylaşma |
 | `pdolar MİKTAR` | Doları güncel kurla liraya çevirir ([kaynak](https://github.com/Padrosum/pdolar)) |

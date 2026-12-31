@@ -1,0 +1,15 @@
+pkgname=hilal
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Okuma tarayıcısı (gez): sayfaları Tor üstünden açar'
+arch=(aarch64)
+url=https://github.com/Padrosum/hilal
+license=('GPL-3.0-or-later')
+# Termux'un tor paketi libandroid-execinfo bağımlılığını bildirmiyor.
+depends=(libandroid-execinfo tor)
+source=("gez::$url/releases/download/v$pkgver/gez-aarch64")
+sha256sums=(87468a94eecd1a59220b3a9f03de2741c97c659b0a7e72f0b3e6abc6e8a34f6c)
+
+package() {
+  install -Dm755 gez "$pkgdir$PREFIX/bin/gez"
+}
