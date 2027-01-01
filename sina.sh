@@ -14,7 +14,7 @@ if [ "${1-}" != ic ]; then
     [ $r = 0 ] || { echo "taban hazırlanamadı"; exit 1; }
   fi
   d=$(mktemp -d); trap 'rm -rf "$d"' EXIT
-  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap ajan izle zeka
+  [ $# -gt 0 ] || set -- sorgu yukseltme kurma kendi ruby betikler izci mehtap ajan izle zeka seyir
   declare -A is
   for g; do
     i=ae-sina; [ $g = yukseltme ] && i=$taban   # eski sürümler gerekli
@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 [ $2 != yukseltme ] || apt-get update -qq >/dev/null 2>&1
 rm -f $PREFIX/bin/zstd   # telefonda bulunmayabilir; paketler onsuz da kurulmalı
 apt-get install -y -qq /kaynak/cikti/ae_*_$(uname -m).deb >/dev/null 2>&1 || { echo "ae kurulamadı"; exit 1; }
-mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap,ajan,izle,ajan-zeka} ~/uzak
+mkdir ~/uzak; cp -R /kaynak/{sayac,palet,paylas,pdolar,psifre,izci,mehtap,ajan,izle,ajan-zeka,kopru,seyir} ~/uzak
 gonder() { ae --index ~/uzak >/dev/null && git -C ~/uzak add -A && git -C ~/uzak commit -qm x; }
 tarif() { # ad sürüm ek-satırlar
   mkdir -p ~/uzak/$1; { echo "pkgname=$1 pkgver=$2 pkgdesc='deneme $1'"; echo "$3"
@@ -382,5 +382,60 @@ t "-Scc" 0 "" ae -Scc --noconfirm
 t "iş klasörü boş" 0 "!." ls ~/.cache/ae/insa
 }
 
-case $2 in kendi|ruby|betikler|izci|mehtap|ajan|izle|zeka) umask 077 ;; esac   # bazı telefonlardaki gibi
+seyir() {
+depo_kur || return
+t "seyir kurulur" 0 "" ae -S seyir --noconfirm
+t "yt-dlp ve mpv kurulu (tct destekli)" 0 "tct" bash -c 'command -v yt-dlp >/dev/null && test -f "$PREFIX/share/fish/vendor_completions.d/seyir.fish" && mpv --vo=help'
+t "seyir sürüm" 0 "^seyir 0\.1\.0$" command seyir --surum
+t "seyir yardım" 0 "YouTube" command seyir --yardim
+t "seyir argümansız kod 2" 2 "YouTube" command seyir
+t "seyir geçersiz kalite" 2 "144 ile 4320" command seyir --kalite 50 deneme
+t "seyir geçersiz hız" 2 "0\.25 ile 4\.0" command seyir --hiz 9 deneme
+mkdir -p ~/sahte
+cat >~/sahte/yt-dlp <<'S'
+#!/data/data/com.termux/files/usr/bin/bash
+printf '%s\n' "$*" >~/yt.args
+cat <<'J'
+{"id":"abc12345678","title":"Test \u001b[31mVideo\u001b[0m Bir","channel":"Kanal A","duration":185,"view_count":1500000}
+{"webpage_url":"https://www.youtube.com/watch?v=def98765432","title":"Canli Yayin","uploader":"Kanal B","is_live":true}
+J
+S
+cat >~/sahte/mpv <<'S'
+#!/data/data/com.termux/files/usr/bin/bash
+printf '%s\n' "$*" >>~/mpv.args
+S
+cat >~/sahte/am <<'S'
+#!/data/data/com.termux/files/usr/bin/bash
+printf '%s\n' "$*" >~/am.args
+[ -n "${SAHTE_AM_HATA:-}" ] && { echo "Error: Activity class {is.xyz.mpv/is.xyz.mpv.MPVActivity} does not exist." >&2; exit 0; }
+exit 0
+S
+cat >~/sahte/termux-open <<'S'
+#!/data/data/com.termux/files/usr/bin/bash
+printf '%s\n' "$*" >~/open.args
+S
+chmod 755 ~/sahte/*
+export SEYIR_YTDLP=$HOME/sahte/yt-dlp SEYIR_MPV=$HOME/sahte/mpv SEYIR_AM=$HOME/sahte/am SEYIR_OPEN=$HOME/sahte/termux-open
+t "seyir liste yazar" 0 "Kanal A · 3:05 · 1\.5M" command seyir --liste deneme
+t "seyir renk ve kontrol karakteri sızdırmaz" 0 "!$(printf '\033')" command seyir --liste deneme
+t "seyir canlı etiketi" 0 "Kanal B · CANLI" command seyir --liste deneme
+rm -f ~/mpv.args
+t "seyir seçim: terminal ve ses" 0 "Test.*Video" bash -c 'printf "1\n2s\nq\n" | seyir deneme'
+t "seyir 1. seçim tct 360p" 0 "--vo=tct.*watch\?v=abc12345678" sed -n '1p' ~/mpv.args
+t "seyir 2s seçim sadece ses" 0 "--ytdl-format=bestaudio/best --no-video.*watch\?v=def98765432" sed -n '2p' ~/mpv.args
+rm -f ~/mpv.args
+t "seyir URL kalite hız altyazı" 0 "" command seyir -k 720 --hiz 1.5 --dil tr https://youtu.be/abc12345678
+t "seyir mpv argümanları doğru" 0 "height<=720.*--slang=tr --sub-auto=fuzzy --speed=1\.5 -- https://youtu\.be/abc12345678" cat ~/mpv.args
+t "seyir -u mpv-android açar" 0 "mpv-android açıldı" command seyir -u https://youtu.be/abc12345678
+t "seyir am intent doğru" 0 "is\.xyz\.mpv/\.MPVActivity" cat ~/am.args
+rm -f ~/open.args
+t "seyir mpv-android yoksa termux-open" 0 "termux-open" env SAHTE_AM_HATA=1 seyir -u https://youtu.be/abc12345678
+t "seyir termux-open url doğru" 0 "^https://youtu\.be/abc12345678$" cat ~/open.args
+rm -f ~/mpv.args
+t "seyir masaüstü pencere kipi" 0 "" env SEYIR_ORTAM=masaustu seyir https://youtu.be/abc12345678
+t "seyir masaüstü tct eklemez" 0 "!--vo=tct" cat ~/mpv.args
+t "seyir file url reddeder (arama sayar)" 0 "ytsearch10:file:///etc/passwd" bash -c 'seyir --liste file:///etc/passwd >/dev/null && cat ~/yt.args'
+}
+
+case $2 in kendi|ruby|betikler|izci|mehtap|ajan|izle|zeka|seyir) umask 077 ;; esac   # bazı telefonlardaki gibi
 $2 || kotu=$((kotu+1)); echo "$((n-kotu))/$n geçti, ${SECONDS}s"; [ $kotu = 0 ]

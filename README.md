@@ -28,6 +28,7 @@ F-Droid ya da GitHub Termux'u gerekir. `apt` yerine `pacman` kullanan Termux kur
 | Paket | İş |
 |---|---|
 | `ajan KOMUT` | [Termux:API](https://github.com/termux/termux-api) komutlarının Türkçesi: `ajan pil`, `ajan fener aç`, `ajan bildirim --başlık Selam`. `ajan yardım` bütün kılavuzu, `ajan yardım pil` tek komutu açar. Termux:API uygulaması gerekir; `ajan kontrol` dener |
+| `seyir [ARAMA\|URL]` | `yt-dlp` ve `mpv` ile terminal içinde (`--vo=tct`), yalnız ses (`-s`) ya da `mpv-android` (`-u`) üzerinden video ve ses izler |
 | `izle` | Sistem izleyici: bellek, takas, depolama, çekirdek hızı, pil ve Termux süreçleri; dokunarak seç, `x` ile kapat. Android öteki uygulamaların süreçlerini ve toplam işlemci yükünü göstermez |
 | `ajan-zeka` | `ajan` düz cümle de anlasın: `ajan feneri aç`, `ajan pil kaç kaldı`. Telefonda çalışan 63 MB'lık Padros Needle modeli ([Cactus](https://github.com/cactus-compute/cactus) Needle 3, Apache-2.0); cümle telefondan çıkmaz. Yanılabilir: komutu önce gösterir, bir şeyi değiştirecekse sorar. Yalnız arm64 |
 | `kopru` | Telefon ile bilgisayar arasında şifreli dosya, pano ve bildirim ([kaynak](https://github.com/Padrosum/kopru)): `kopru gonder foto.jpg`. `ajan-zeka` kuruluysa `ajan foto.jpg'i bilgisayara gönder` de olur |

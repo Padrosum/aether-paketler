@@ -1,0 +1,16 @@
+pkgname=seyir
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='yt-dlp ve mpv ile terminalde veya mpv-android ile video ve ses izleme aracı'
+arch=(any)
+license=('GPL-3.0-or-later')
+depends=(mpv python-yt-dlp ruby)
+source=(seyir.rb tamamla.fish)
+sha256sums=(70f596791b665d003e88575d507af527943a9536691afb90c241be0c6c45f4f4
+            bfa20ceeb587cd13e8ccac1e43a2d391c2c5f4843a8cfdc665bd0cfd1f8ea040)
+
+package() {
+  install -Dm755 seyir.rb "$pkgdir$PREFIX/bin/seyir"
+  sed -i "1s|.*|#!$PREFIX/bin/ruby|" "$pkgdir$PREFIX/bin/seyir"
+  install -Dm644 tamamla.fish "$pkgdir$PREFIX/share/fish/vendor_completions.d/seyir.fish"
+}

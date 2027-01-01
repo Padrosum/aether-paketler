@@ -11,3 +11,4 @@ P	paylas	0.1.0-1	any	ruby		paylas.rb	GPL-3.0-or-later		Dosyaları aynı Wi-Fi i�
 P	pdolar	2026.08.28-1	any	bash, coreutils, curl, gawk, grep		pdolar::https://raw.githubusercontent.com/Padrosum/pdolar/2e7beded6f0d919d263061efc6b1ed9bf4439819/pdolar	GPL-3.0	https://github.com/Padrosum/pdolar	Doları güncel kurla liraya çevirir
 P	psifre	2026.12.30-2	any	bash, coreutils, findutils, gawk, grep, ncurses-utils, openssl-tool, sed		psifre::https://raw.githubusercontent.com/Padrosum/psifre/a152f5876a7386649e3f11aced617d8012343a5c/pfsifre	GPL-3.0	https://github.com/Padrosum/psifre	Şifreli parola yöneticisi
 P	sayac	0.1.0-1	any	ruby		sayac.rb	GPL-3.0-or-later		Terminalde odak sayacı
+P	seyir	0.1.0-1	any	mpv, python-yt-dlp, ruby		seyir.rb tamamla.fish	GPL-3.0-or-later		yt-dlp ve mpv ile terminalde veya mpv-android ile video ve ses izleme aracı

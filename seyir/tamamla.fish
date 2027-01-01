@@ -1,0 +1,13 @@
+complete -c seyir -f
+complete -c seyir -s s -l ses -d 'Yalnızca ses çal'
+complete -c seyir -s t -l terminal -d 'Terminal içinde oynat'
+complete -c seyir -s u -l uygulama -d 'mpv-android veya masaüstü penceresi'
+complete -c seyir -l hd -d 'HD uygulama kipi'
+complete -c seyir -s k -l kalite -r -a '240 360 480 720 1080' -d 'En fazla yükseklik'
+complete -c seyir -s n -l sayi -r -a '5 10 15 20' -d 'Arama sonuç sayısı'
+complete -c seyir -s a -l altyazi -d 'Altyazı aç'
+complete -c seyir -l dil -r -a 'tr,en tr en' -d 'Altyazı dili'
+complete -c seyir -l hiz -r -a '1 1.25 1.5 2' -d 'Oynatma hızı'
+complete -c seyir -l liste -d 'Yalnız sonuçları listele'
+complete -c seyir -s v -l surum -d 'Sürüm'
+complete -c seyir -s h -l yardim -d 'Yardım'
